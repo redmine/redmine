@@ -260,6 +260,15 @@ class TimeEntryTest < ActiveSupport::TestCase
     assert_include I18n.translate('activerecord.errors.messages.inclusion'), entry.errors[:activity_id]
   end
 
+  def test_safe_attributes_should_not_allow_to_move_to_a_project_without_log_time_permission
+    # Time tracking is disabled on project 2
+    entry = TimeEntry.generate!(:project_id => 1, :user_id => 2)
+
+    entry.send(:safe_attributes=, {'project_id' => '2'}, User.find(2))
+    assert entry.invalid?
+    assert_include I18n.translate('activerecord.errors.messages.invalid'), entry.errors[:project_id]
+  end
+
   def test_spent_on_with_2_digits_year_should_not_be_valid
     entry = TimeEntry.new(:project => Project.find(1), :user => User.find(1), :activity => TimeEntryActivity.first, :hours => 1)
     entry.spent_on = "09-02-04"
