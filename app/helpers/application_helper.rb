@@ -1514,8 +1514,18 @@ module ApplicationHelper
     macros
   end
 
+  HTML_TAG_RE = /<[^>"']*(?:(?:"[^"]*"|'[^']*')[^>"']*)*>/ unless const_defined?(:HTML_TAG_RE)
+
   # Executes and replaces macros in text
   def inject_macros(text, obj, macros, execute=true, options={})
+    if execute
+      # Macros in HTML tags (eg. in the title of a link) are not executed
+      # because their output would be inserted into attribute values
+      text.gsub!(HTML_TAG_RE) do |tag|
+        inject_macros(tag, obj, macros, false)
+        tag
+      end
+    end
     text.gsub!(MACRO_SUB_RE) do
       all, index = $1, $2.to_i
       orig = macros.delete(index)

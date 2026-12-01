@@ -463,6 +463,19 @@ class Redmine::WikiFormatting::MacrosTest < Redmine::HelperTest
     end
   end
 
+  def test_macros_should_not_be_executed_in_html_tags
+    with_settings :text_formatting => 'common_mark' do
+      Redmine::WikiFormatting::Macros.macro :safe_macro do |obj, args|
+        '" onmouseover="alert(1)'.html_safe
+      end
+      text = '[link](http://example.net/ "{{safe_macro}}")'
+      assert_equal(
+        '<p><a href="http://example.net/" title="{{safe_macro}}" class="external">link</a></p>',
+        textilizable(text)
+      )
+    end
+  end
+
   def test_macros_should_not_mangle_next_macros_outputs
     with_settings :text_formatting => 'textile' do
       text = '{{macro(2)}} !{{macro(2)}} {{hello_world(foo)}}'
