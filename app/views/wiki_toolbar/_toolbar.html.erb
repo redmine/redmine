@@ -1,4 +1,5 @@
 <%# Wiki toolbar rendered around the field (the textarea), see WikiToolbarHelper#wiki_toolbar %>
+<% syntax = Redmine::WikiToolbar.syntax_for(Setting.text_formatting) %>
 <%= tag.div class: 'jstBlock', hidden: local_assigns[:adopt_field],
             data: {
               controller: 'wiki-toolbar',
@@ -6,6 +7,7 @@
                       'keydown.ctrl+shift+p@window->wiki-toolbar#togglePreview ' \
                       'keydown.meta+shift+p@window->wiki-toolbar#togglePreview',
               wiki_toolbar_format_value: Setting.text_formatting,
+              wiki_toolbar_syntax_value: (syntax if syntax != Setting.text_formatting),
               wiki_toolbar_preview_url_value: preview_url,
               wiki_toolbar_help_url_value: help_wiki_syntax_path,
               wiki_toolbar_field_id_value: (field_id if local_assigns[:adopt_field])

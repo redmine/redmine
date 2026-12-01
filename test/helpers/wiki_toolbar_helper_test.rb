@@ -110,6 +110,25 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     Redmine::WikiFormatting.stubs(:helper_for).with('foo').returns(helper)
 
     assert_equal Redmine::WikiFormatting::CommonMark::Helper::WIKI_TOOLBAR_BUTTONS, Redmine::WikiToolbar.buttons('foo')
+    assert_equal 'common_mark', Redmine::WikiToolbar.syntax_for('foo')
+
+    with_settings :text_formatting => 'foo' do
+      html = render_erb("<%= wiki_textarea_tag('notes') %>")
+      assert_select_in html, 'div.jstBlock[data-wiki-toolbar-format-value=foo][data-wiki-toolbar-syntax-value=common_mark]'
+    end
+  end
+
+  def test_syntax_for_standalone_helper_and_non_object_constants
+    helper = Module.new
+    Redmine::WikiFormatting.stubs(:helper_for).with('bar').returns(helper)
+    Object.const_set(:WIKI_TOOLBAR_BUTTONS, [%w[strong]])
+    Object.const_set(:WIKI_TOOLBAR_SYNTAX, 'leaked')
+
+    assert_nil Redmine::WikiToolbar.buttons('bar')
+    assert_equal 'bar', Redmine::WikiToolbar.syntax_for('bar')
+  ensure
+    Object.send(:remove_const, :WIKI_TOOLBAR_BUTTONS) if Object.const_defined?(:WIKI_TOOLBAR_BUTTONS, false)
+    Object.send(:remove_const, :WIKI_TOOLBAR_SYNTAX) if Object.const_defined?(:WIKI_TOOLBAR_SYNTAX, false)
   end
 
   def test_buttons_should_be_translated

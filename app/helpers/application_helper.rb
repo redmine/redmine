@@ -1469,12 +1469,13 @@ module ApplicationHelper
   def wiki_textarea_stimulus_attributes
     return {} if Setting.text_formatting.blank?
 
+    syntax = Redmine::WikiToolbar.syntax_for(Setting.text_formatting)
     {
       controller: 'list-autofill selection-indent table-paste',
       action: 'beforeinput->list-autofill#handleBeforeInput keydown.tab->selection-indent#run keydown.shift+tab->selection-indent#run paste->table-paste#handlePaste',
-      list_autofill_text_formatting_param: Setting.text_formatting,
-      selection_indent_text_formatting_param: Setting.text_formatting,
-      table_paste_text_formatting_param: Setting.text_formatting
+      list_autofill_text_formatting_param: syntax,
+      selection_indent_text_formatting_param: syntax,
+      table_paste_text_formatting_param: syntax
     }
   end
 

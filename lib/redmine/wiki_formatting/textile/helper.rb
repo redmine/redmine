@@ -23,6 +23,7 @@ module Redmine
       module Helper
         include Redmine::WikiToolbar::Helper
 
+        WIKI_TOOLBAR_SYNTAX = 'textile'
         WIKI_TOOLBAR_BUTTONS = [
           %w[strong em ins del code],
           %w[h1 h2 h3],

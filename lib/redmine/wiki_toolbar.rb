@@ -56,7 +56,17 @@ module Redmine
     # does not use the toolbar
     def self.buttons(format)
       helper = Redmine::WikiFormatting.helper_for(format)
-      helper.const_get(:WIKI_TOOLBAR_BUTTONS) if helper.const_defined?(:WIKI_TOOLBAR_BUTTONS)
+      return helper.wiki_toolbar_buttons if helper.respond_to?(:wiki_toolbar_buttons)
+
+      helper_const(helper, :WIKI_TOOLBAR_BUTTONS)
+    end
+
+    # Returns the JavaScript syntax module name for the given text formatter
+    def self.syntax_for(format)
+      helper = Redmine::WikiFormatting.helper_for(format)
+      return helper.wiki_toolbar_syntax if helper.respond_to?(:wiki_toolbar_syntax)
+
+      helper_const(helper, :WIKI_TOOLBAR_SYNTAX) || format.to_s
     end
 
     # Returns the names of the buttons that open a dropdown menu
@@ -73,6 +83,12 @@ module Redmine
     def self.shortcut_for(name)
       SHORTCUTS[name]
     end
+
+    def self.helper_const(helper, const_name)
+      owner = helper.ancestors.take_while {|mod| mod != Object}.find {|mod| mod.const_defined?(const_name, false)}
+      owner&.const_get(const_name, false)
+    end
+    private_class_method :helper_const
 
     # Helper methods of the text formatters that use the toolbar
     module Helper

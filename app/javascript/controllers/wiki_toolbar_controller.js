@@ -16,6 +16,7 @@ export default class extends Controller {
   static targets = ['field', 'editor', 'preview', 'editTab', 'previewTab', 'toolbar']
   static values = {
     format: String,
+    syntax: String,
     previewUrl: String,
     helpUrl: String,
     // Only set by the deprecated wikitoolbar_for helper
@@ -31,9 +32,10 @@ export default class extends Controller {
     if (!this.hasFieldTarget && this.hasFieldIdValue) this.adoptField()
     if (!this.hasFieldTarget) return
 
-    this.syntaxLoaded ??= import(`wiki_formatting/${this.formatValue}`)
+    const syntax = this.syntaxValue || this.formatValue
+    this.syntaxLoaded ??= import(`wiki_formatting/${syntax}`)
       .then((module) => { this.syntax = module.default })
-      .catch((error) => console.error(`Wiki toolbar syntax not found for ${this.formatValue}`, error))
+      .catch((error) => console.error(`Wiki toolbar syntax not found for ${syntax}`, error))
     this.addShortcutsToTitles()
   }
 

@@ -413,6 +413,43 @@ class WikiToolbarTest < ApplicationSystemTestCase
     assert_selector 'button.jstb_custom_menu[aria-expanded=false]:focus'
   end
 
+  def test_inherited_syntax_value_should_load_syntax_module_and_keep_format_in_events
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    assert_selector 'div.jstBlock .jstElements'
+    page.execute_script(<<~JS)
+      const block = document.createElement('div')
+      block.id = 'custom_md_block'
+      block.className = 'jstBlock'
+      block.dataset.controller = 'wiki-toolbar'
+      block.dataset.wikiToolbarFormatValue = 'custom_md'
+      block.dataset.wikiToolbarSyntaxValue = 'common_mark'
+      block.innerHTML = `
+        <div class="jstElements" data-wiki-toolbar-target="toolbar">
+          <button type="button" class="jstb_strong" data-action="wiki-toolbar#apply" data-wiki-toolbar-button-param="strong"></button>
+          <button type="button" class="jstb_custom" data-action="wiki-toolbar#apply" data-wiki-toolbar-button-param="custom"></button>
+        </div>
+        <div class="jstEditor" data-wiki-toolbar-target="editor">
+          <textarea id="custom_md_field" data-wiki-toolbar-target="field"></textarea>
+        </div>
+      `
+      block.addEventListener('wiki-toolbar:button', ({ detail: { button, format, editor } }) => {
+        editor.wrap(`[${button}:${format}]`, `[/${button}]`)
+      })
+      document.body.append(block)
+    JS
+
+    fill_in 'custom_md_field', :with => 'hello'
+    select_text('custom_md_field', 0, 5)
+    find('#custom_md_block button.jstb_strong').click
+    assert_equal '**hello**', find('#custom_md_field').value
+
+    select_text('custom_md_field', 0, 9)
+    find('#custom_md_block button.jstb_custom').click
+    assert_equal '[custom:custom_md]**hello**[/custom]', find('#custom_md_field').value
+  end
+
   private
 
   def select_text(id, start, finish)
