@@ -78,5 +78,19 @@ class Redmine::WikiFormatting::CommonMark::ApplicationHelperTest < Redmine::Help
           textilizable('![alt text](logo.gif)', attachments: [])
       end
     end
+
+    def test_backslash_escaped_redmine_links_should_not_be_converted
+      to_test = {
+        '\\#1' => '<p><span>#</span>1</p>',
+        '\\@admin' => '<p><span>@</span>admin</p>',
+        '\\[[CookBook documentation]]' => '<p><span>[</span>[CookBook documentation]]</p>'
+      }
+      @project = Project.find(1)
+      with_settings text_formatting: 'common_mark' do
+        to_test.each do |text, result|
+          assert_equal result, textilizable(text)
+        end
+      end
+    end
   end
 end

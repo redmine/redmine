@@ -45,6 +45,9 @@ module Redmine
           github_pre_lang: false,
           hardbreaks: Redmine::Configuration['common_mark_enable_hardbreaks'] == true,
           tasklist_classes: true,
+          # Keeps a backslash-escaped character in its own element so that
+          # \#123 or \@user are not converted to links.
+          escaped_char_spans: true,
         }.freeze,
         commonmarker_plugins: {
           syntax_highlighter: nil
