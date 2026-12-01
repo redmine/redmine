@@ -83,11 +83,11 @@ class WikiToolbarHelperTest < Redmine::HelperTest
       assert_select_in html, 'div.jstElements' do
         assert_select 'button', 19
         assert_select 'span.jstSpacer', 5
-        assert_select 'button.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]',
+        assert_select 'button.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]:not([aria-haspopup])',
                       'Strong', 'wiki-toolbar#apply'
         assert_select 'button.jstb_tl[data-wiki-toolbar-button-param=tl]'
-        assert_select 'button.jstb_table[data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
-        assert_select 'button.jstb_precode[data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'
+        assert_select 'button.jstb_table[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
+        assert_select 'button.jstb_precode[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'
         assert_select 'button.jstb_help[data-action=?]', 'wiki-toolbar#help'
       end
     end
@@ -140,8 +140,8 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'textile' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.jstMenu[role=menu]' do
-        assert_select 'button[role=menuitem]', 2
+      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.jstMenu[role=menu][popover=auto]' do
+        assert_select 'button[role=menuitem][tabindex="-1"]', 2
       end
       assert_select_in html, 'ul.jstMenu button[data-action=?][data-wiki-toolbar-lang-param=ruby]', 'wiki-toolbar#insertPrecode',
                        :text => 'ruby'
@@ -152,9 +152,9 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'common_mark' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'template[data-wiki-toolbar-menu=table] table.table-generator' do
+      assert_select_in html, 'template[data-wiki-toolbar-menu=table] table.table-generator[popover=auto]' do
         assert_select 'tr', 5
-        assert_select 'td button', 50
+        assert_select 'td button[tabindex="-1"]', 50
         assert_select 'td button[title=?][data-action=?][data-wiki-toolbar-cols-param="3"][data-wiki-toolbar-rows-param="2"]',
                       '3×2', 'wiki-toolbar#insertTable'
       end

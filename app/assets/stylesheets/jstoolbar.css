@@ -87,10 +87,6 @@
 .jstElements .help { float: inline-end; margin-inline-end: 0.5em; padding-block-start: 8px; font-size: 0.9em; }
 .jstElements .help a {padding-block: 2px; padding-inline-start: 20px; padding-inline-end: 0; background: url(./help.png) no-repeat 0 50%;}
 
-.jstBlock {
-    position: relative;
-}
-
 .table-generator td {
     border: 2px solid var(--oc-gray-5);
     background-color: white;
@@ -111,9 +107,20 @@
     background-color: var(--oc-blue-1);
 }
 
-.table-generator, .jstMenu {
-    position: fixed;
-    z-index: 100;
+/* Menus opened by the toolbar buttons, positioned by wiki_toolbar_controller.js */
+.jstBlock > [popover] {
+    position: absolute;
+    inset: auto;
+    margin: 0;
+}
+
+/* Resets the user agent styles of popovers without overriding the menu styles */
+:where(.jstBlock > [popover]) {
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    color: inherit;
+    background: transparent;
 }
 
 .table-generator {
@@ -121,8 +128,6 @@
 }
 
 .jstMenu {
-    margin: 0;
-    padding: 0;
     list-style: none;
     inline-size: 150px;
     max-block-size: 300px;

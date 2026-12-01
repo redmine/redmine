@@ -27,6 +27,7 @@ export default class extends Controller {
   static lastPreviewed = null
 
   connect() {
+    this.element.addEventListener('pointerdown', this.trackMenuButtonPress)
     if (!this.hasFieldTarget && this.hasFieldIdValue) this.adoptField()
     if (!this.hasFieldTarget) return
 
@@ -37,6 +38,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    this.element.removeEventListener('pointerdown', this.trackMenuButtonPress)
     this.closeMenu()
     this.previewRequest?.abort()
     if (this.constructor.lastPreviewed === this) this.constructor.lastPreviewed = null
@@ -127,40 +129,106 @@ export default class extends Controller {
 
   // Menus
 
-  toggleMenu({ currentTarget, params }) {
-    const opened = this.menu?.dataset.name === params.menu
+  toggleMenu({ currentTarget, params, detail }) {
+    // A press on the button of the open menu closes it, even though the
+    // native light dismiss of popover="auto" may have already closed the
+    // menu on pointerup, before this click
+    const pressed = detail > 0 && this.pressedMenuButton === currentTarget
+    this.pressedMenuButton = null
+    const opened = pressed || this.menu?.dataset.name === params.menu
     this.closeMenu()
     if (opened) return
 
     const template = this.element.querySelector(`template[data-wiki-toolbar-menu="${params.menu}"]`)
     if (!template) return
 
-    this.menu = template.content.firstElementChild.cloneNode(true)
-    this.menu.dataset.name = params.menu
-    this.element.append(this.menu)
+    const menu = template.content.firstElementChild.cloneNode(true)
+    this.menuButton = currentTarget
+    this.menuButton.setAttribute('aria-expanded', 'true')
+    this.menu = menu
+    menu.dataset.name = params.menu
+    menu.popover = 'auto'
+    this.element.append(menu)
+    menu.showPopover()
     this.positionMenu(currentTarget)
 
-    this.closeMenuOnOutsideClick = (event) => {
-      if (!this.menu.contains(event.target) && !currentTarget.contains(event.target)) this.closeMenu()
-    }
-    document.addEventListener('mousedown', this.closeMenuOnOutsideClick)
-    // The menu has a fixed position so that it is not clipped by the form
+    // Cleans up once the browser has closed the menu (light dismiss or
+    // Escape), unless the menu was already removed or replaced meanwhile
+    menu.addEventListener('toggle', (event) => {
+      if (event.newState === 'closed' && this.menu === menu) this.closeMenu()
+    })
+    // Closes the menu on Escape and moves the focus back to its button,
+    // for menus provided by plugins too. Stops the propagation so that an
+    // enclosing dialog is not closed as well.
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || this.menu !== menu) return
+      event.stopPropagation()
+      this.closeMenu(event)
+    })
+    // Closes the menu when the focus moves out of it (e.g. using Tab). The
+    // focus can move nowhere (relatedTarget is null) when pressing a menu
+    // button in browsers that don't focus buttons on click.
+    menu.addEventListener('focusout', ({ relatedTarget }) => {
+      if (relatedTarget && !menu.contains(relatedTarget) && this.menu === menu) this.closeMenu()
+    })
     this.repositionMenu = () => this.positionMenu(currentTarget)
-    window.addEventListener('scroll', this.repositionMenu, { capture: true, passive: true })
     window.addEventListener('resize', this.repositionMenu)
+    // A menu in the top layer follows the page scroll, but not the scroll
+    // of the containers of the toolbar
+    this.repositionMenuOnScroll = ({ target }) => {
+      if (target !== document && target.contains?.(this.element)) this.repositionMenu()
+    }
+    window.addEventListener('scroll', this.repositionMenuOnScroll, { capture: true, passive: true })
     this.menu.querySelector('button')?.focus()
   }
 
-  closeMenu() {
+  // Remembers whether a press started on the button of the open menu
+  trackMenuButtonPress = ({ target }) => {
+    this.pressedMenuButton = this.menuButton?.contains(target) ? this.menuButton : null
+  }
+
+  closeMenu(event) {
     if (!this.menu) return
 
-    document.removeEventListener('mousedown', this.closeMenuOnOutsideClick)
-    window.removeEventListener('scroll', this.repositionMenu, { capture: true })
-    window.removeEventListener('resize', this.repositionMenu)
-    this.menu.remove()
+    const menu = this.menu
+    const button = this.menuButton
     this.menu = null
-    this.closeMenuOnOutsideClick = null
+    this.menuButton = null
+    window.removeEventListener('resize', this.repositionMenu)
+    window.removeEventListener('scroll', this.repositionMenuOnScroll, { capture: true })
+    this.repositionMenuOnScroll = null
     this.repositionMenu = null
+    menu.remove()
+    button?.setAttribute('aria-expanded', 'false')
+    if (event?.type === 'keydown') button?.focus()
+  }
+
+  // Moves the focus between the buttons of the menu, which are not in the
+  // tab sequence so that Tab moves the focus out of the menu
+  navigateMenu(event) {
+    if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return
+
+    const buttons = Array.from(this.menu.querySelectorAll('button'))
+    const index = buttons.indexOf(document.activeElement)
+    if (index === -1) return
+
+    const cols = this.menu.querySelector('tr')?.querySelectorAll('button').length || 1
+    // Left and Right only move the focus in a grid, not in a vertical menu
+    if (cols === 1 && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) return
+
+    event.preventDefault()
+    let next
+    if (event.key === 'Home' || event.key === 'End') {
+      // First or last button of the row in a grid, of the menu otherwise
+      const [first, last] = cols > 1
+        ? [index - (index % cols), index - (index % cols) + cols - 1]
+        : [0, buttons.length - 1]
+      next = event.key === 'Home' ? first : last
+    } else {
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: cols, ArrowUp: -cols }[event.key]
+      next = (index + step + buttons.length) % buttons.length
+    }
+    buttons[next]?.focus()
   }
 
   highlightTable({ target }) {
@@ -264,9 +332,21 @@ export default class extends Controller {
   positionMenu(button) {
     const blockRect = this.element.getBoundingClientRect()
     const buttonRect = button.getBoundingClientRect()
-    const maxLeft = blockRect.left + this.element.clientWidth - this.menu.offsetWidth
-    this.menu.style.left = `${Math.max(blockRect.left, Math.min(buttonRect.left, maxLeft))}px`
-    this.menu.style.top = `${buttonRect.bottom}px`
+    const viewportWidth = document.documentElement.clientWidth
+    const viewportHeight = document.documentElement.clientHeight
+    const menuWidth = this.menu.offsetWidth
+    const menuHeight = this.menu.offsetHeight
+
+    const blockLeft = blockRect.left + this.element.clientLeft
+    const maxRight = Math.min(blockLeft + this.element.clientWidth, viewportWidth)
+    const left = Math.max(blockLeft, Math.min(buttonRect.left, maxRight - menuWidth))
+    const top = (buttonRect.bottom + menuHeight > viewportHeight && buttonRect.top >= menuHeight)
+      ? buttonRect.top - menuHeight
+      : buttonRect.bottom
+
+    // The menu is in the top layer, positioned relative to the document
+    this.menu.style.left = `${left + window.scrollX}px`
+    this.menu.style.top = `${top + window.scrollY}px`
   }
 
   encloseSelection(prefix, suffix) {

@@ -120,20 +120,83 @@ class WikiToolbarTest < ApplicationSystemTestCase
     visit '/projects/ecookbook/issues/new'
 
     find('button.jstb_precode').click
+    assert_selector 'button.jstb_precode[aria-expanded=true]'
     assert_selector 'ul.jstMenu button:focus'
-    find('ul.jstMenu button', match: :first).send_keys(:escape)
+    find('ul.jstMenu button:focus').send_keys(:arrow_down)
+    assert_selector 'ul.jstMenu li:nth-child(2) button:focus'
+    find('ul.jstMenu button:focus').send_keys(:escape)
     assert_no_selector 'ul.jstMenu'
+    assert_selector 'button.jstb_precode[aria-expanded=false]:focus'
 
     find('button.jstb_table').click
+    assert_selector 'button.jstb_table[aria-expanded=true]'
     assert_selector 'table.table-generator'
+    find('table.table-generator button:focus').send_keys(:arrow_right, :arrow_down)
+    assert_selector 'table.table-generator td.selected-cell', :count => 4
     find('button.jstb_table').click
     assert_no_selector 'table.table-generator'
+    assert_selector 'button.jstb_table[aria-expanded=false]'
 
     find('button.jstb_precode').click
     find('button.jstb_table').click
     assert_no_selector 'ul.jstMenu'
+    assert_selector 'button.jstb_precode[aria-expanded=false]'
     assert_selector 'table.table-generator'
     find('#issue_subject').click
+    assert_no_selector 'table.table-generator'
+    assert_selector 'button.jstb_table[aria-expanded=false]'
+  end
+
+  def test_menu_button_should_reopen_menu_after_a_press_released_elsewhere
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    find('button.jstb_table').click
+    assert_selector 'table.table-generator'
+    page.driver.browser.action.move_to(find('button.jstb_table').native).click_and_hold
+      .move_to(find('#issue_subject').native).release.perform
+    assert_no_selector 'table.table-generator'
+
+    find('button.jstb_table').click
+    assert_selector 'table.table-generator'
+    assert_selector 'button.jstb_table[aria-expanded=true]'
+  end
+
+  def test_menu_should_close_when_focus_leaves_it
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    find('button.jstb_precode').click
+    assert_selector 'ul.jstMenu button:focus'
+    page.execute_script("document.querySelector('#issue_subject').focus()")
+    assert_no_selector 'ul.jstMenu'
+    assert_selector 'button.jstb_precode[aria-expanded=false]'
+  end
+
+  def test_menu_should_be_navigated_with_arrow_home_and_end_keys_and_left_with_tab
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    find('button.jstb_precode').click
+    assert_selector 'ul.jstMenu li:first-child button:focus'
+    find('ul.jstMenu button:focus').send_keys(:arrow_right)
+    assert_selector 'ul.jstMenu li:first-child button:focus'
+    find('ul.jstMenu button:focus').send_keys(:arrow_left)
+    assert_selector 'ul.jstMenu li:first-child button:focus'
+    find('ul.jstMenu button:focus').send_keys(:end)
+    # The menu is in the top layer, so it is not clipped by the form as Selenium assumes
+    assert_selector 'ul.jstMenu li:last-child button:focus', visible: :all
+    find('ul.jstMenu button:focus', visible: :all).send_keys(:home)
+    assert_selector 'ul.jstMenu li:first-child button:focus'
+    find('ul.jstMenu button:focus').send_keys(:tab)
+    assert_no_selector 'ul.jstMenu'
+
+    find('button.jstb_table').click
+    find('table.table-generator button:focus').send_keys(:arrow_down, :end)
+    assert_selector 'table.table-generator tr:nth-child(2) td:last-child button:focus'
+    find('table.table-generator button:focus').send_keys(:home)
+    assert_selector 'table.table-generator tr:nth-child(2) td:first-child button:focus'
+    find('table.table-generator button:focus').send_keys(:tab)
     assert_no_selector 'table.table-generator'
   end
 
@@ -241,6 +304,113 @@ class WikiToolbarTest < ApplicationSystemTestCase
       })()
     JS
     assert visible
+  end
+
+  def test_menu_should_flip_above_button_near_viewport_bottom
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    assert_selector 'button.jstb_table'
+    page.execute_script(<<~JS)
+      document.querySelector('div.jstBlock').style.marginTop = '1000px'
+      const rect = document.querySelector('button.jstb_table').getBoundingClientRect()
+      window.scrollTo(0, window.scrollY + rect.bottom - window.innerHeight + 40)
+    JS
+    find('button.jstb_table').click
+    assert_selector 'table.table-generator'
+    flipped = page.evaluate_script(<<~JS)
+      (() => {
+        const button = document.querySelector('button.jstb_table').getBoundingClientRect()
+        const menu = document.querySelector('table.table-generator').getBoundingClientRect()
+        return menu.bottom <= button.top + 1 && menu.top >= 0
+      })()
+    JS
+    assert flipped
+  end
+
+  def test_menu_should_follow_button_when_toolbar_container_scrolls
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    assert_selector 'button.jstb_table'
+    page.execute_script(<<~JS)
+      const block = document.querySelector('div.jstBlock')
+      block.style.marginBottom = '1000px'
+      Object.assign(block.parentElement.style, { height: '400px', overflow: 'auto' })
+    JS
+    find('button.jstb_table').click
+    assert_selector 'table.table-generator'
+    attached = page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      document.querySelector('div.jstBlock').parentElement.scrollTop = 30
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        const button = document.querySelector('button.jstb_table').getBoundingClientRect()
+        const menu = document.querySelector('table.table-generator').getBoundingClientRect()
+        done(Math.abs(menu.top - button.bottom) < 1)
+      }))
+    JS
+    assert attached
+  end
+
+  def test_custom_menu_without_popover_attribute_should_open_in_top_layer
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    assert_selector 'button.jstb_table'
+    page.execute_script(<<~JS)
+      const block = document.querySelector('#issue_description').closest('div.jstBlock')
+      block.querySelector('.jstElements').insertAdjacentHTML('afterbegin', `
+        <button type="button" class="jstb_custom_menu" data-action="wiki-toolbar#toggleMenu"
+                data-wiki-toolbar-menu-param="custom">Custom</button>`)
+      block.insertAdjacentHTML('beforeend', `
+        <template data-wiki-toolbar-menu="custom">
+          <div class="custom-menu"><button type="button">Item</button></div>
+        </template>`)
+    JS
+    find('button.jstb_custom_menu').click
+    assert_selector '.custom-menu'
+    state = page.evaluate_script(<<~JS)
+      (() => {
+        const button = document.querySelector('button.jstb_custom_menu').getBoundingClientRect()
+        const menu = document.querySelector('.custom-menu')
+        const style = getComputedStyle(menu)
+        return {
+          open: menu.matches(':popover-open'),
+          below: Math.abs(menu.getBoundingClientRect().top - button.bottom) < 1,
+          border: style.borderTopWidth,
+          background: style.backgroundColor
+        }
+      })()
+    JS
+    assert_equal({'open' => true, 'below' => true, 'border' => '0px', 'background' => 'rgba(0, 0, 0, 0)'}, state)
+
+    find('#issue_subject').click
+    assert_no_selector '.custom-menu'
+  end
+
+  def test_custom_menu_should_close_with_escape_and_focus_its_button
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    assert_selector 'button.jstb_table'
+    page.execute_script(<<~JS)
+      const block = document.querySelector('#issue_description').closest('div.jstBlock')
+      block.querySelector('.jstElements').insertAdjacentHTML('afterbegin', `
+        <button type="button" class="jstb_custom_menu" data-action="wiki-toolbar#toggleMenu"
+                data-wiki-toolbar-menu-param="custom">Custom</button>`)
+      block.insertAdjacentHTML('beforeend', `
+        <template data-wiki-toolbar-menu="custom">
+          <div class="custom-menu"><button type="button">Item</button></div>
+        </template>`)
+    JS
+    # Opens the menu without focusing its button, as clicking does in Safari
+    page.execute_script(<<~JS)
+      document.querySelector('#issue_description').focus()
+      document.querySelector('button.jstb_custom_menu').click()
+    JS
+    find('.custom-menu button:focus').send_keys(:escape)
+    assert_no_selector '.custom-menu'
+    assert_selector 'button.jstb_custom_menu[aria-expanded=false]:focus'
   end
 
   private
