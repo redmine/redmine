@@ -1411,6 +1411,22 @@ class ApplicationHelperTest < Redmine::HelperTest
     end
   end
 
+  def test_headings_in_html_export_of_all_wiki_pages_should_escape_page_title_in_anchors
+    title = 'x"onmouseover="alert(1)"'
+    page = WikiPage.new(:title => title, :wiki_id => 1)
+    content = WikiContent.new(:text => "{{toc}}\n\nh1. Heading", :page => page)
+    @project = Project.find(1)
+    with_settings :text_formatting => 'textile' do
+      html = Nokogiri::HTML5.fragment(textilizable(content, :text, :wiki_links => :anchor))
+      assert_empty html.css('[onmouseover]')
+      assert_equal 'X"onmouseover="alert(1)"_Heading', html.at_css('a[name]')['name']
+      assert_equal ['#X"onmouseover="alert(1)"_Heading'] * 2, html.css('ul.toc a, a.wiki-anchor').pluck('href')
+
+      link = Nokogiri::HTML5.fragment(textilizable("[[#{title}#Heading]]", :wiki_links => :anchor))
+      assert_equal '#X"onmouseover="alert(1)"_Heading', link.at_css('a')['href']
+    end
+  end
+
   def test_table_of_content
     set_language_if_valid 'en'
     raw = <<~RAW
