@@ -1796,6 +1796,26 @@ class ApplicationHelperTest < Redmine::HelperTest
     end
   end
 
+  def test_section_edit_links_should_not_restore_hidden_macro_output_elsewhere
+    raw = "{{include(Included_page)}}\n\n!{{hello_world(\x000\x00)}}\n"
+    @project = Project.find(1)
+    with_settings :text_formatting => 'common_mark' do
+      page = WikiPage.new(:wiki => Wiki.find(1), :title => 'Included_page')
+      page.content = WikiContent.new(:text => "Included text\n", :author => User.find(1))
+      page.save!
+
+      result =
+        textilizable(
+          raw,
+          :edit_section_links =>
+            {:controller => 'wiki', :action => 'edit',
+            :project_id => '1', :id => 'Test'}
+        )
+
+      assert_equal 1, result.scan('Included text').size
+    end
+  end
+
   def test_default_formatter
     with_settings :text_formatting => 'unknown' do
       text = 'a *link*: http://www.example.net/'
