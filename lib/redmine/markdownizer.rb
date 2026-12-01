@@ -35,7 +35,7 @@ module Redmine
       markdownizable_extensions.include?(File.extname(filename.to_s).downcase)
     end
 
-    def self.convert(source, target)
+    def self.convert(source, target, format)
       return nil unless available?
       return target if File.exist?(target)
 
@@ -46,7 +46,7 @@ module Redmine
 
       directory = File.dirname(target)
       FileUtils.mkdir_p(directory)
-      args = [COMMAND, source, "-t", "gfm"]
+      args = [COMMAND, "-f", format, "-t", "gfm", source]
       pid = nil
       output = Tempfile.new('markdownized-preview')
 
