@@ -823,6 +823,21 @@ class QueriesControllerTest < Redmine::ControllerTest
     assert_include ["eCookbook - 2.0", "3", "open"], json
   end
 
+  def test_filter_on_hidden_chained_custom_field_should_not_return_filter_values
+    field = IssueCustomField.generate!(:field_format => 'user', :is_filter => true)
+    attr = UserCustomField.generate!(:field_format => 'list', :possible_values => ['secret'],
+                                     :is_filter => true, :visible => false)
+    @request.session[:user_id] = 3
+    get(
+      :filter,
+      :params => {
+        :name => "cf_#{field.id}.cf_#{attr.id}"
+      }
+    )
+    assert_response :success
+    assert_equal [], ActiveSupport::JSON.decode(response.body)
+  end
+
   def test_version_filter_time_entries_with_project_id_should_return_filter_values
     @request.session[:user_id] = 2
     get(
