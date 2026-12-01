@@ -1431,8 +1431,9 @@ module ApplicationHelper
         anchor = "#{anchor}-#{idx}"
       end
       @parsed_headings << [level, anchor, item]
-      "<a name=\"#{anchor}\"></a>\n<h#{level} #{attrs}>#{content}" \
-        "<a href=\"##{anchor}\" class=\"wiki-anchor\">&para;</a></h#{level}>"
+      escaped_anchor = ERB::Util.html_escape(anchor)
+      "<a name=\"#{escaped_anchor}\"></a>\n<h#{level} #{attrs}>#{content}" \
+        "<a href=\"##{escaped_anchor}\" class=\"wiki-anchor\">&para;</a></h#{level}>"
     end
   end
 
@@ -1538,7 +1539,7 @@ module ApplicationHelper
           elsif started
             out << '</li><li>'
           end
-          out << "<a href=\"##{anchor}\">#{item}</a>"
+          out << "<a href=\"##{ERB::Util.html_escape(anchor)}\">#{item}</a>"
           current = level
           started = true
         end
