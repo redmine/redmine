@@ -99,4 +99,34 @@ class PdfTest < ActiveSupport::TestCase
   ensure
     set_tmp_attachments_directory
   end
+
+  def test_write_formatted_cell_should_embed_attachment_images
+    set_tmp_attachments_directory
+    png = File.binread(file_fixture('2010/11/101123161450_testfile_1.png'))
+    attachment = Attachment.create!(container: Issue.find(1), author: User.find(1),
+                                    file: mock_file_with_options(original_filename: 'image.png', content: png))
+    User.current = User.find(1)
+
+    pdf = Redmine::Export::PDF::ITCPDF.new('en')
+    pdf.add_page
+    pdf.RDMwriteFormattedCell(190, 5, '', '', '<img src="image.png">', [attachment])
+    assert_include '/Subtype /Image', pdf.output.b
+  end
+
+  def test_write_formatted_cell_should_not_embed_attachments_whose_content_is_not_an_image
+    set_tmp_attachments_directory
+    ps = File.binread(file_fixture('hello.ps'))
+    attachments = %w(image.jpg hello.ps).map do |filename|
+      Attachment.create!(container: Issue.find(1), author: User.find(1),
+                         file: mock_file_with_options(original_filename: filename, content: ps))
+    end
+    User.current = User.find(1)
+    html = %(<img src="image.jpg"><img src="/attachments/download/#{attachments.last.id}/hello.ps">)
+
+    MiniMagick::Image.expects(:open).never
+    pdf = Redmine::Export::PDF::ITCPDF.new('en')
+    pdf.add_page
+    pdf.RDMwriteFormattedCell(190, 5, '', '', html, attachments)
+    assert_not_include '/Subtype /Image', pdf.output.b
+  end
 end
