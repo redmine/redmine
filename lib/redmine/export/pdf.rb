@@ -27,6 +27,9 @@ module Redmine
         include Redmine::I18n
         attr_accessor :footer_date
 
+        # Image types that RBPDF can embed
+        EMBEDDABLE_IMAGE_TYPES = %w(image/gif image/jpeg image/png image/webp).freeze
+
         def initialize(lang, orientation='P')
           set_language_if_valid lang
           super(orientation, 'mm', 'A4')
@@ -102,21 +105,24 @@ module Redmine
 
         def get_image_filename(attrname)
           atta = RDMPdfEncoding.attach(@attachments, attrname, "UTF-8")
-          if atta
-            return atta.diskfile
-          # rubocop:disable Lint/DuplicateBranch
-          elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
-            return atta.diskfile
-          # rubocop:enable Lint/DuplicateBranch
-          elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
-                atta = @attachments.find{|a| a.id.to_s == id} and
-                atta.readable? and atta.visible?
-            return atta.thumbnail(size: size)
-          else
-            return nil
-          end
+          filename =
+            if atta
+              atta.diskfile
+            # rubocop:disable Lint/DuplicateBranch
+            elsif %r{/attachments/download/(?<id>[^/]+)/} =~ attrname and
+                  atta = @attachments.find{|a| a.id.to_s == id} and
+                  atta.readable? and atta.visible?
+              atta.diskfile
+            # rubocop:enable Lint/DuplicateBranch
+            elsif %r{/attachments/thumbnail/(?<id>[^/]+)/(?<size>\d+)} =~ attrname and
+                  atta = @attachments.find{|a| a.id.to_s == id} and
+                  atta.readable? and atta.visible?
+              atta.thumbnail(size: size)
+            end
+          return unless filename
+
+          content_type = File.open(filename) {|f| Marcel::MimeType.for(f)}
+          filename if EMBEDDABLE_IMAGE_TYPES.include?(content_type)
         end
 
         def get_sever_url(url)
@@ -148,10 +154,7 @@ module Redmine
 
         def self.attach(attachments, filename, encoding)
           filename_utf8 = Redmine::CodesetUtil.to_utf8(filename, encoding)
-          atta = nil
-          if /^[^\/"]+\.(gif|jpg|jpe|jpeg|png|webp)$/i.match?(filename_utf8)
-            atta = Attachment.latest_attach(attachments, filename_utf8)
-          end
+          atta = Attachment.latest_attach(attachments, filename_utf8)
           if atta && atta.readable? && atta.visible?
             return atta
           else
