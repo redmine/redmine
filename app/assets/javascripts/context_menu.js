@@ -120,6 +120,8 @@ function contextMenuShow(event) {
 
   $.ajax({
     url: url,
+    type: 'post',
+    dataType: 'html',
     data: $(event.target).parents('form').first().serialize(),
     success: function(data, textStatus, jqXHR) {
       $('#context-menu').html(data);
