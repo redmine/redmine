@@ -146,6 +146,11 @@ class TimeEntry < ApplicationRecord
           @invalid_issue_id = issue_id
         end
       end
+      if project_id_changed? && project && !user.allowed_to?(:log_time, project)
+        @invalid_project_id = project_id
+      else
+        @invalid_project_id = nil
+      end
       if user_id_changed? && user_id != author_id && !user.allowed_to?(:log_time_for_other_users, project)
         @invalid_user_id = user_id
       else
@@ -197,7 +202,7 @@ class TimeEntry < ApplicationRecord
         end
       end
     end
-    errors.add :project_id, :invalid if project.nil?
+    errors.add :project_id, :invalid if project.nil? || @invalid_project_id
     if @invalid_user_id || (user_id_changed? && user_id != author_id && !self.assignable_users.map(&:id).include?(user_id))
       errors.add :user_id, :invalid
     end
