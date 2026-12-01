@@ -1773,6 +1773,86 @@ class QueryTest < ActiveSupport::TestCase
     assert_equal [issue.id], issues.map(&:id).sort
   end
 
+  def test_available_filters_should_include_chained_custom_field_according_to_user_visibility
+    field = IssueCustomField.generate!(:field_format => 'user', :is_filter => true)
+    visible_attr = UserCustomField.generate!(:is_filter => true, :visible => true)
+    hidden_attr = UserCustomField.generate!(:is_filter => true, :visible => false)
+
+    [User.anonymous, User.find(3)].each do |user|
+      with_current_user user do
+        filter_names = IssueQuery.new.available_filters.keys
+        assert_include "cf_#{field.id}.cf_#{visible_attr.id}", filter_names
+        assert_not_include "cf_#{field.id}.cf_#{hidden_attr.id}", filter_names
+      end
+    end
+    with_current_user User.find(1) do
+      assert_include "cf_#{field.id}.cf_#{hidden_attr.id}", IssueQuery.new.available_filters.keys
+    end
+  end
+
+  def test_filter_on_hidden_chained_custom_field_should_be_ignored
+    field = IssueCustomField.generate!(:field_format => 'user', :is_filter => true)
+    attr = UserCustomField.generate!(:is_filter => true, :visible => false)
+    CustomValue.create!(:custom_field => attr, :customized => User.find(2), :value => 'secret')
+    issue = Issue.generate!(:project_id => 1, :tracker_id => 1, :custom_field_values => {field.id.to_s => '2'})
+
+    with_current_user User.anonymous do
+      query = IssueQuery.new(:name => '_')
+      query.filters = {"cf_#{field.id}.cf_#{attr.id}" => {:operator => '!', :values => ['secret']}}
+      assert_include issue, find_issues_with_query(query)
+    end
+  end
+
+  def test_filter_on_custom_field_of_version_custom_field_should_respect_visibility_by_project
+    field = IssueCustomField.generate!(:field_format => 'version', :is_filter => true, :visible => false, :role_ids => [1])
+    attr = VersionCustomField.generate!(:field_format => 'string', :is_filter => true)
+    CustomValue.create!(:custom_field => attr, :customized => Version.find(2), :value => 'ABC')
+    CustomValue.create!(:custom_field => attr, :customized => Version.find(5), :value => 'ABC')
+    issue = Issue.generate!(:project_id => 1, :tracker_id => 1, :custom_field_values => {field.id.to_s => '2'})
+    # Admin author, so that the value is kept for the role restricted field
+    other_issue = Issue.generate!(:project_id => 2, :tracker_id => 1, :author_id => 1, :custom_field_values => {field.id.to_s => '5'})
+    assert_equal '5', other_issue.reload.custom_field_value(field)
+
+    # Manager (role 1) in project 1, Developer in project 2
+    with_current_user User.find(2) do
+      query = IssueQuery.new(:name => '_')
+      query.filters = {"cf_#{field.id}.cf_#{attr.id}" => {:operator => '=', :values => ['ABC']}}
+      assert_equal [issue.id], find_issues_with_query(query).map(&:id)
+    end
+  end
+
+  def test_filter_on_custom_field_of_version_custom_field_should_respect_chained_visibility_by_project
+    field = IssueCustomField.generate!(:field_format => 'version', :is_filter => true)
+    attr = VersionCustomField.generate!(:field_format => 'string', :is_filter => true, :visible => false, :role_ids => [1])
+    CustomValue.create!(:custom_field => attr, :customized => Version.find(2), :value => 'ABC')
+    CustomValue.create!(:custom_field => attr, :customized => Version.find(5), :value => 'ABC')
+    issue = Issue.generate!(:project_id => 1, :tracker_id => 1, :custom_field_values => {field.id.to_s => '2'})
+    Issue.generate!(:project_id => 2, :tracker_id => 1, :custom_field_values => {field.id.to_s => '5'})
+
+    # Manager (role 1) in project 1, Developer in project 2
+    with_current_user User.find(2) do
+      query = IssueQuery.new(:name => '_')
+      query.filters = {"cf_#{field.id}.cf_#{attr.id}" => {:operator => '=', :values => ['ABC']}}
+      assert_equal [issue.id], find_issues_with_query(query).map(&:id)
+    end
+  end
+
+  def test_filter_on_attribute_of_version_custom_field_should_respect_visibility_by_project
+    field = IssueCustomField.generate!(:field_format => 'version', :is_filter => true, :visible => false, :role_ids => [1])
+    issue = Issue.generate!(:project_id => 1, :tracker_id => 1, :custom_field_values => {field.id.to_s => '2'})
+    # Admin author, so that the value is kept for the role restricted field
+    other_issue = Issue.generate!(:project_id => 2, :tracker_id => 1, :author_id => 1, :custom_field_values => {field.id.to_s => '7'})
+    assert_equal '7', other_issue.reload.custom_field_value(field)
+    Version.find(7).update_column :effective_date, Version.find(2).effective_date
+
+    # Manager (role 1) in project 1, Developer in project 2
+    with_current_user User.find(2) do
+      query = IssueQuery.new(:name => '_')
+      query.filters = {"cf_#{field.id}.due_date" => {:operator => '=', :values => [Version.find(2).effective_date.to_s]}}
+      assert_equal [issue.id], find_issues_with_query(query).map(&:id)
+    end
+  end
+
   def test_filter_on_relations_with_a_specific_issue
     IssueRelation.delete_all
     IssueRelation.create!(:relation_type => "relates", :issue_from => Issue.find(1), :issue_to => Issue.find(2))

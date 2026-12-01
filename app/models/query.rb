@@ -1235,15 +1235,21 @@ class Query < ApplicationRecord
     end
 
     filter = available_filters[field]
+    return nil unless filter
+
     target_class = filter[:through].format.target_class.base_class
 
     "#{queried_table_name}.id #{not_in} IN (" +
       "SELECT customized_id FROM #{CustomValue.table_name}" +
       " WHERE customized_type='#{queried_class}' AND custom_field_id=#{custom_field_id}" +
+      "  AND (#{filter[:through].visibility_by_project_condition})" +
       "  AND CAST(CASE value WHEN '' THEN '0' ELSE value END AS decimal(30,0)) IN (" +
-      "  SELECT customized_id FROM #{CustomValue.table_name}" +
-      "  WHERE customized_type='#{target_class}' AND custom_field_id=#{chained_custom_field_id}" +
-      "  AND #{sql_for_field(field, operator, value, CustomValue.table_name, 'value', true)}))"
+      "  SELECT ct.id FROM #{target_class.table_name} ct" +
+      "  INNER JOIN #{CustomValue.table_name} ON #{CustomValue.table_name}.customized_type='#{target_class}'" +
+      "  AND #{CustomValue.table_name}.customized_id=ct.id" +
+      "  AND #{CustomValue.table_name}.custom_field_id=#{chained_custom_field_id}" +
+      "  WHERE #{sql_for_field(field, operator, value, CustomValue.table_name, 'value', true)}" +
+      "  AND (#{filter[:field].visibility_by_project_condition('ct.project_id')})))"
   end
 
   def sql_for_custom_field_attribute(field, operator, value, custom_field_id, attribute)
@@ -1261,6 +1267,7 @@ class Query < ApplicationRecord
     "#{queried_table_name}.id #{not_in} IN (" +
       "SELECT customized_id FROM #{CustomValue.table_name}" +
       " WHERE customized_type='#{queried_class}' AND custom_field_id=#{custom_field_id}" +
+      "  AND (#{filter[:field].visibility_by_project_condition})" +
       "  AND CAST(CASE value WHEN '' THEN '0' ELSE value END AS decimal(30,0)) IN (" +
       "  SELECT id FROM #{target_table_name} WHERE #{sql_for_field(field, operator, value, filter[:field].format.target_class.table_name, attribute)}))"
   end
@@ -1587,7 +1594,7 @@ class Query < ApplicationRecord
   def add_chained_custom_field_filters(field)
     klass = field.format.target_class
     if klass
-      CustomField.where(:is_filter => true, :type => "#{klass.name}CustomField").each do |chained|
+      CustomField.visible.where(:is_filter => true, :type => "#{klass.name}CustomField").each do |chained|
         options = chained.query_filter_options(self)
 
         filter_id = "cf_#{field.id}.cf_#{chained.id}"
