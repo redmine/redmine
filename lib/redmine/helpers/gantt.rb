@@ -1154,7 +1154,12 @@ module Redmine
       # Escape the passed string as a text argument in a draw rule for
       # mini_magick. Note that the returned string is not shell-safe on its own.
       def magick_text(str)
-        "'#{str.to_s.gsub(/['\\]/, '\\\\\0')}'"
+        text = "'#{str.to_s.gsub(/['\\]/, '\\\\\0')}'"
+        # With ImageMagick 7, MiniMagick runs the `magick` command, which
+        # interprets backslash and percent escapes in the -draw argument before
+        # parsing it as MVG. Escape them so that the text is drawn as is.
+        text = text.gsub(/[\\%]/, '\\' => '\\\\', '%' => '%%') if MiniMagick.imagemagick7?
+        text
       end
     end
   end

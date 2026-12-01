@@ -688,6 +688,13 @@ class Redmine::Helpers::GanttHelperTest < Redmine::HelperTest
 
   def test_magick_text
     create_gantt
-    assert_equal "'foo\\'bar\\\\baz'", @gantt.send(:magick_text, "foo'bar\\baz")
+    MiniMagick.stubs(:imagemagick7?).returns(false)
+    assert_equal "'foo\\'bar\\\\baz%w'", @gantt.send(:magick_text, "foo'bar\\baz%w")
+  end
+
+  def test_magick_text_with_imagemagick7
+    create_gantt
+    MiniMagick.stubs(:imagemagick7?).returns(true)
+    assert_equal "'foo\\\\'bar\\\\\\\\baz%%w'", @gantt.send(:magick_text, "foo'bar\\baz%w")
   end
 end
