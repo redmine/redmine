@@ -1,18 +1,18 @@
 <% languages = User.current.pref.toolbar_language_options.to_s.split(',') %>
 <% cache ['wiki_toolbar_menus', languages] do %>
   <template data-wiki-toolbar-menu="precode">
-    <ul class="jstMenu" role="menu" popover="auto"
+    <ul class="jstMenu dropdown-content" role="menu" popover="auto"
         data-action="click->wiki-toolbar#closeMenu keydown->wiki-toolbar#navigateMenu">
       <% languages.each do |lang| %>
         <li role="none">
-          <%= tag.button lang, type: 'button', role: 'menuitem', tabindex: -1,
+          <%= tag.button lang, type: 'button', class: 'dropdown-item', role: 'menuitem', tabindex: -1,
                          data: {action: 'wiki-toolbar#insertPrecode', wiki_toolbar_lang_param: lang} %>
         </li>
       <% end %>
     </ul>
   </template>
   <template data-wiki-toolbar-menu="table">
-    <table class="table-generator" role="grid" popover="auto"
+    <table class="table-generator dropdown-content" role="grid" popover="auto"
            data-action="click->wiki-toolbar#closeMenu keydown->wiki-toolbar#navigateMenu mouseover->wiki-toolbar#highlightTable focusin->wiki-toolbar#highlightTable">
       <% 1.upto(Redmine::WikiToolbar::TABLE_MENU_ROWS) do |row| %>
         <tr>

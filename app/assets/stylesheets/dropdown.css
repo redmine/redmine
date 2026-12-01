@@ -57,7 +57,7 @@
   border: 0;
 }
 
-.dropdown-content li a, .dropdown-content .dropdown-items a {
+.dropdown-content li a, .dropdown-content .dropdown-items a, .dropdown-content .dropdown-item {
   display: flex;
   align-items: center;
   flex-grow: 1;
@@ -69,35 +69,56 @@
   text-decoration: none;
 }
 
+/* Items that are buttons, which run an action instead of navigating */
+.dropdown-content button.dropdown-item {
+  border-radius: 0;
+  background: transparent;
+  color: var(--oc-blue-9);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
 .dropdown-content li a.disabled {
   color: var(--oc-gray-5) !important;
   cursor: not-allowed;
 }
 
 .dropdown-content li:hover:not(:has(> a.disabled)),
-.dropdown-content .dropdown-items a:hover {
+.dropdown-content li:has(> a:focus-visible),
+.dropdown-content .dropdown-items a:hover,
+.dropdown-content .dropdown-items a:focus-visible,
+.dropdown-content .dropdown-item:hover,
+.dropdown-content .dropdown-item:focus-visible {
   background-color: var(--dropdown-hover-bg);
 }
 
 .dropdown-content li:hover:not(:has(> a.disabled)) > a,
-.dropdown-content .dropdown-items a:hover {
+.dropdown-content li > a:focus-visible,
+.dropdown-content .dropdown-items a:hover,
+.dropdown-content .dropdown-items a:focus-visible,
+.dropdown-content .dropdown-item:hover,
+.dropdown-content .dropdown-item:focus-visible {
   color: var(--dropdown-active-color);
   text-decoration: none;
 }
 
 .dropdown-content li:hover:not(:has(> a.disabled)) .icon-svg,
-.dropdown-content .dropdown-items a:hover .icon-svg {
+.dropdown-content .dropdown-items a:hover .icon-svg,
+.dropdown-content .dropdown-item:hover .icon-svg {
   stroke: var(--dropdown-active-color);
 }
 
 /* Align text of all items identically if any item inside the dropdown contains an icon */
 .dropdown-content:has(.icon-svg) li a,
-.dropdown-content:has(.icon-svg) .dropdown-items a {
+.dropdown-content:has(.icon-svg) .dropdown-items a,
+.dropdown-content:has(.icon-svg) .dropdown-item {
   padding-inline-start: 36px;
 }
 
 .dropdown-content li a .icon-svg,
-.dropdown-content .dropdown-items a .icon-svg {
+.dropdown-content .dropdown-items a .icon-svg,
+.dropdown-content .dropdown-item .icon-svg {
   position: absolute;
   inset-inline-start: 12px;
 }

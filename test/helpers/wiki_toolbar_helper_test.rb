@@ -140,8 +140,8 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'textile' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.jstMenu[role=menu][popover=auto]' do
-        assert_select 'button[role=menuitem][tabindex="-1"]', 2
+      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.jstMenu.dropdown-content[role=menu][popover=auto]' do
+        assert_select 'button.dropdown-item[role=menuitem][tabindex="-1"]', 2
       end
       assert_select_in html, 'ul.jstMenu button[data-action=?][data-wiki-toolbar-lang-param=ruby]', 'wiki-toolbar#insertPrecode',
                        :text => 'ruby'
@@ -152,7 +152,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'common_mark' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'template[data-wiki-toolbar-menu=table] table.table-generator[popover=auto]' do
+      assert_select_in html, 'template[data-wiki-toolbar-menu=table] table.table-generator.dropdown-content[popover=auto]' do
         assert_select 'tr', 5
         assert_select 'td button[tabindex="-1"]', 50
         assert_select 'td button[title=?][data-action=?][data-wiki-toolbar-cols-param="3"][data-wiki-toolbar-rows-param="2"]',
