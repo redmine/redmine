@@ -1077,7 +1077,7 @@ div#activity dt {
   width: 100%; /* Prevents border from disappearing due to inline-flex shrinking */
   box-sizing: border-box;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
 }
 div#activity dl dt:first-child {
   border: 0px;
