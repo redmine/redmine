@@ -1172,6 +1172,7 @@ class Query < ApplicationRecord
   end
 
   def total_for_custom_field(custom_field, scope, &)
+    scope = scope.where(custom_field.visibility_by_project_condition)
     total = custom_field.format.total_for_scope(custom_field, scope)
     total = map_total(total) {|t| custom_field.format.cast_total_value(custom_field, t)}
     total

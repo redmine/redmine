@@ -2767,6 +2767,32 @@ class QueryTest < ActiveSupport::TestCase
     assert_equal 9.3, q.total_for("cf_#{field.id}")
   end
 
+  def test_total_for_custom_field_should_respect_visibility_by_project
+    field = IssueCustomField.generate!(:field_format => 'int', :is_for_all => true, :visible => false, :role_ids => [1])
+    CustomValue.create!(:customized => Issue.find(1), :custom_field => field, :value => '2')
+    CustomValue.create!(:customized => Issue.find(4), :custom_field => field, :value => '7')
+
+    # Manager (role 1) in project 1 (issue 1), Developer in project 2 (issue 4)
+    with_current_user User.find(2) do
+      assert_equal 2, IssueQuery.new.total_for("cf_#{field.id}")
+    end
+  end
+
+  def test_total_by_group_for_custom_field_should_respect_visibility_by_project
+    field = IssueCustomField.generate!(:field_format => 'int', :is_for_all => true, :visible => false, :role_ids => [1])
+    CustomValue.create!(:customized => Issue.find(1), :custom_field => field, :value => '2')
+    CustomValue.create!(:customized => Issue.find(4), :custom_field => field, :value => '7')
+
+    # Manager (role 1) in project 1 (issue 1), Developer in project 2 (issue 4)
+    with_current_user User.find(2) do
+      q = IssueQuery.new(:group_by => 'project')
+      assert_equal(
+        {Project.find(1) => 2},
+        q.total_by_group_for("cf_#{field.id}")
+      )
+    end
+  end
+
   def test_invalid_query_should_raise_query_statement_invalid_error
     q = IssueQuery.new
     assert_raise Query::StatementInvalid do
