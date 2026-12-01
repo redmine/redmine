@@ -169,7 +169,7 @@ END_DESC
     debug "Posting to #{uri}..."
     begin
       response = Net::HTTPS.post_form(URI.parse(uri), data, headers, :no_check_certificate => no_check_certificate, :certificate_bundle => certificate_bundle)
-    rescue SystemCallError, IOError => e # connection refused, etc.
+    rescue => e # connection refused, etc.
       warn "An error occurred while contacting your Redmine server: #{e.message}"
       return 75 # temporary failure
     end
