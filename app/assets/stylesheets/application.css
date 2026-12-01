@@ -1104,7 +1104,7 @@ div#search-results-counts  li {
 div#roadmap .related-issues { margin-block-end: 1em; }
 div#roadmap .related-issues td.checkbox { display: none; }
 div#roadmap .related-issues td.assigned_to { inline-size: 1px; white-space: nowrap; padding: 0; }
-div#roadmap .related-issues td.assigned_to img { padding-inline: 4px;}
+div#roadmap .related-issues td.assigned_to .avatar { margin-inline: 4px;}
 div#roadmap .wiki h1:first-child { display: none; }
 div#roadmap .wiki h1 { font-size: 120%; }
 div#roadmap .wiki h2 { font-size: 110%; }
