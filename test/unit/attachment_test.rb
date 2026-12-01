@@ -644,6 +644,23 @@ class AttachmentTest < ActiveSupport::TestCase
     assert_equal false, attachment.markdownized_previewable?
   end
 
+  def test_markdownized_preview_content_should_read_the_file_in_the_format_of_its_filename
+    skip unless Redmine::Markdownizer.available?
+
+    attachment = Attachment.create!(
+      :container => Issue.find(1),
+      :file => mock_file_with_options(
+        :original_filename => 'msword.txt',
+        :content => file_fixture('msword.docx').binread
+      ),
+      :author => User.find(1)
+    )
+    attachment.update!(:filename => 'msword.docx')
+
+    assert_match /Redmine is a flexible project management web application/,
+                 attachment.markdownized_preview_content
+  end
+
   def test_delete_from_disk_should_delete_markdownized_preview_cache
     attachment = Attachment.create!(
       :container => Issue.find(1),

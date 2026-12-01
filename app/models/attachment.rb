@@ -367,7 +367,8 @@ class Attachment < ApplicationRecord
     return nil unless markdownized_previewable?
 
     target = markdownized_preview_cache_path
-    if Redmine::Markdownizer.convert(diskfile, target)
+    format = File.extname(filename).downcase.delete_prefix('.')
+    if Redmine::Markdownizer.convert(diskfile, target, format)
       File.read(target, :mode => "rb")
     end
   rescue => e
