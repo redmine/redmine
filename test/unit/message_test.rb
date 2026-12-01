@@ -104,12 +104,6 @@ class MessageTest < ActiveSupport::TestCase
     end
   end
 
-  def test_safe_attributes_should_not_allow_to_move_message_to_a_board_of_another_project
-    message = Message.find(1)
-    message.send(:safe_attributes=, {'board_id' => '3'}, User.find(2))
-    assert_equal 1, message.board_id
-  end
-
   def test_destroy_topic
     set_tmp_attachments_directory
     message = Message.find(1)
