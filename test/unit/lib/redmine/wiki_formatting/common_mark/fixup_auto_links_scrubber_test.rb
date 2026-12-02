@@ -44,5 +44,18 @@ if Object.const_defined?(:Commonmarker)
       text = "printscreen@2x.png"
       assert_equal "<p>#{text}</p>", filter(format(text))
     end
+
+    def test_should_keep_escaped_markup_in_fixed_up_links_as_text
+      {
+        '@[&lt;img src=x onerror=alert(1)&gt;](mailto:user@example.org)' =>
+          '<p>@&lt;img src=x onerror=alert(1)&gt;</p>',
+        'user:[&lt;img src=x onerror=alert(1)&gt;](mailto:user@example.org)' =>
+          '<p>user:&lt;img src=x onerror=alert(1)&gt;</p>',
+        '[&lt;img src=x onerror=alert(1)&gt;x@2x.png](mailto:x@2x.png)' =>
+          '<p>&lt;img src=x onerror=alert(1)&gt;x@2x.png</p>'
+      }.each do |text, expected|
+        assert_equal expected, filter(format(text)), text
+      end
+    end
   end
 end
