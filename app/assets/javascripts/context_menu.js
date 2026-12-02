@@ -158,8 +158,6 @@ function contextMenuShow(event) {
       $('#context-menu').css('top', (render_y + 'px'));
       $('#context-menu').show();
       contextMenuAdjustSubmenus(window_height);
-
-      //if (window.parseStylesheets) { window.parseStylesheets(); } // IE
     }
   });
 }
