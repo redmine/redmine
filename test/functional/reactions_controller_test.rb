@@ -346,6 +346,42 @@ class ReactionsControllerTest < Redmine::ControllerTest
     assert_response :forbidden
   end
 
+  test 'create for a private note without permission to view private notes should respond with 403' do
+    Role.find(2).remove_permission!(:view_private_notes)
+    journal = Journal.create!(journalized: issues(:issues_001), user: users(:users_002),
+                              notes: 'Private', private_notes: true)
+    # dlopper
+    @request.session[:user_id] = users(:users_003).id
+
+    assert_no_difference 'Reaction.count' do
+      post :create, params: {
+        object_type: 'Journal',
+        object_id: journal.id
+      }, xhr: true
+    end
+
+    assert_response :forbidden
+  end
+
+  test 'destroy for a private note without permission to view private notes should respond with 403' do
+    Role.find(2).remove_permission!(:view_private_notes)
+    journal = Journal.create!(journalized: issues(:issues_001), user: users(:users_002),
+                              notes: 'Private', private_notes: true)
+    reaction = journal.reactions.create!(user: users(:users_003))
+    # dlopper
+    @request.session[:user_id] = users(:users_003).id
+
+    assert_no_difference 'Reaction.count' do
+      delete :destroy, params: {
+        id: reaction.id,
+        object_type: 'Journal',
+        object_id: journal.id
+      }, xhr: true
+    end
+
+    assert_response :forbidden
+  end
+
   test 'create should respond with 404 for non-JS requests' do
     issue = issues(:issues_002)
 
