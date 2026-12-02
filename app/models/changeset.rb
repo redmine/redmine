@@ -234,6 +234,21 @@ class Changeset < ApplicationRecord
     repository.same_commits_in_scope(issue.changesets, self).any?
   end
 
+  # Returns the user whose permissions limit the issue updates and time
+  # entries of this changeset: its committer
+  def acting_user
+    user || User.anonymous
+  end
+
+  def acting_user_name
+    acting_user.login.presence || acting_user.name
+  end
+
+  # Returns why the commit must not touch +issue+ at all, nil if it may
+  def issue_refusal(issue)
+    "not visible to #{acting_user_name}" unless issue.visible?(acting_user)
+  end
+
   # Updates the +issue+ according to +action+
   def fix_issue(issue, action)
     # the issue may have been updated by the closure of another one (eg. duplicate)
@@ -241,7 +256,13 @@ class Changeset < ApplicationRecord
     # don't change the status is the issue is closed
     return if issue.closed?
 
-    journal = issue.init_journal(user || User.anonymous,
+    # the commit must not change issues its acting user could not change
+    if refusal = issue_refusal(issue)
+      logger.info("Issue ##{issue.id} not updated by changeset #{format_identifier}: #{refusal}") if logger
+      return
+    end
+
+    journal = issue.init_journal(acting_user,
                                  ll(Setting.default_language,
                                     :text_status_changed_by_changeset,
                                     text_tag(issue.project)))
@@ -250,7 +271,12 @@ class Changeset < ApplicationRecord
         (rule['if_tracker_id'].blank? || rule['if_tracker_id'] == issue.tracker_id.to_s)
     end
     if rule
-      issue.assign_attributes rule.slice(*Issue.attribute_names)
+      attributes = rule.slice(*Issue.attribute_names)
+      issue.public_send :safe_attributes=, attributes, acting_user
+      unapplied = attributes.keys.reject {|name| issue.send(name).to_s == attributes[name].to_s}
+      if unapplied.any?
+        logger.info("Issue ##{issue.id} not fully updated by changeset #{format_identifier}: #{unapplied.join(', ')} not applied for #{acting_user_name}") if logger
+      end
     end
     Redmine::Hook.call_hook(:model_changeset_scan_commit_for_issue_ids_pre_issue_update,
                             {:changeset => self, :issue => issue, :action => action})
@@ -266,15 +292,27 @@ class Changeset < ApplicationRecord
   end
 
   def log_time(issue, hours)
-    time_entry =
-      TimeEntry.new(
-        :user => user,
-        :hours => hours,
-        :issue => issue,
-        :spent_on => commit_date,
-        :comments => l(:text_time_logged_by_changeset, :value => text_tag(issue.project),
-                       :locale => Setting.default_language)
-      )
+    # the commit must not log time on issues its acting user cannot see
+    if refusal = issue_refusal(issue)
+      logger.info("No time logged on issue ##{issue.id} by changeset #{format_identifier}: #{refusal}") if logger
+      return
+    end
+
+    # the acting user logs the time for the committer
+    time_entry = TimeEntry.new(:author => acting_user)
+    time_entry.public_send(
+      :safe_attributes=,
+      {
+        'user_id' => user_id,
+        'hours' => hours,
+        'project_id' => issue.project_id,
+        'issue_id' => issue.id,
+        'spent_on' => commit_date,
+        'comments' => l(:text_time_logged_by_changeset, :value => text_tag(issue.project),
+                        :locale => Setting.default_language)
+      },
+      acting_user
+    )
     if activity = issue.project.commit_logtime_activity
       time_entry.activity = activity
     end
