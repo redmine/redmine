@@ -177,6 +177,19 @@ class JournalTest < ActiveSupport::TestCase
     end
   end
 
+  def test_visible_should_check_permission_to_view_private_notes
+    Role.find(2).remove_permission!(:view_private_notes)
+    journal = Journal.create!(:journalized => Issue.find(1), :user => User.find(2),
+                              :notes => 'Private', :private_notes => true)
+
+    assert_not journal.visible?(User.find(3))
+    assert journal.visible?(User.find(2))
+    assert journal.visible?(User.find(1))
+
+    Role.find(2).add_permission!(:view_private_notes)
+    assert journal.visible?(User.find(3).reload)
+  end
+
   def test_visible_scope_for_anonymous
     # Anonymous user should see issues of public projects only
     journals = Journal.visible(User.anonymous).to_a
