@@ -104,33 +104,24 @@ class AccountController < ApplicationController
       if request.post?
         email = params[:mail].to_s.strip
         user = User.find_by_mail(email)
-        # user not found
-        unless user
-          # Don't show an error indicating a non-existent email address
-          # to prevent email harvesting
-          flash[:notice] = l(:notice_account_lost_email_sent)
-          redirect_to signin_path
-          return
+        # Only send a recovery email to a known, active account that is allowed
+        # to change its password, and a new activation email to an account that
+        # awaits email activation. The same notice is shown in every case so the
+        # response does not reveal whether or in which state an account exists.
+        if user&.active? && user.change_password_allowed?
+          # create a new token for password recovery
+          token = Token.new(:user => user, :action => "recovery")
+          if token.save
+            # Don't use the param to send the email
+            recipent = user.mails.detect {|e| email.casecmp(e) == 0} || user.mail
+            Mailer.deliver_lost_password(user, token, recipent)
+          end
+        elsif user&.registered? && Setting.self_registration == '1'
+          token = Token.new(:user => user, :action => "register")
+          Mailer.deliver_register(user, token) if token.save
         end
-        unless user.active?
-          handle_inactive_user(user, lost_password_path)
-          return
-        end
-        # user cannot change its password
-        unless user.change_password_allowed?
-          flash.now[:error] = l(:notice_can_t_change_password)
-          return
-        end
-        # create a new token for password recovery
-        token = Token.new(:user => user, :action => "recovery")
-        if token.save
-          # Don't use the param to send the email
-          recipent = user.mails.detect {|e| email.casecmp(e) == 0} || user.mail
-          Mailer.deliver_lost_password(user, token, recipent)
-          flash[:notice] = l(:notice_account_lost_email_sent)
-          redirect_to signin_path
-          return
-        end
+        flash[:notice] = l(:notice_account_lost_email_sent)
+        redirect_to signin_path
       end
     end
   end
