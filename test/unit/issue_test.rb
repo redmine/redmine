@@ -1153,6 +1153,38 @@ class IssueTest < ActiveSupport::TestCase
     assert_equal Date.parse('2012-07-16'), issue.due_date
   end
 
+  def test_safe_attributes_should_check_status_against_the_given_user
+    User.current = nil
+    issue = Issue.find(1)
+
+    issue.send(:safe_attributes=, {'status_id' => '5'}, User.find(2))
+    assert_equal 5, issue.status_id
+  end
+
+  def test_safe_attributes_should_check_project_against_the_given_user
+    User.current = nil
+    issue = Issue.find(1)
+
+    issue.send(:safe_attributes=, {'project_id' => '2'}, User.find(2))
+    assert_equal 2, issue.project_id
+  end
+
+  def test_safe_attributes_should_check_tracker_against_the_given_user
+    User.current = nil
+    issue = Issue.find(1)
+
+    issue.send(:safe_attributes=, {'tracker_id' => '2'}, User.find(2))
+    assert_equal 2, issue.tracker_id
+  end
+
+  def test_safe_attributes_should_check_assignee_against_the_given_user
+    User.current = nil
+    issue = Issue.find(1)
+
+    issue.send(:safe_attributes=, {'assigned_to_id' => '3'}, User.find(2))
+    assert_equal 3, issue.assigned_to_id
+  end
+
   def test_required_attributes_should_be_validated
     cf = IssueCustomField.create!(:name => 'Foo', :field_format => 'string',
                                   :is_for_all => true, :tracker_ids => [1, 2])
