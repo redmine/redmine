@@ -38,7 +38,8 @@ module Redmine
                 p.text =~(USER_LINK_PREFIX)) ||
                (node.text =~ HIRES_IMAGE)
 
-              node.replace node.text
+              # Replace with a text node, a string would be parsed as HTML
+              node.replace Nokogiri::XML::Text.new(node.text, node.document)
             end
           end
         end
