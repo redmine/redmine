@@ -11,7 +11,7 @@ https://www.redmine.org/
 
 * A database:
   * MySQL (tested with MySQL 8)
-  * PostgreSQL (tested with PostgreSQL 14)
+  * PostgreSQL (tested with PostgreSQL 18)
   * SQLite3 (tested with SQLite 3.11)
   * SQLServer (tested with SQLServer 2012)
 
