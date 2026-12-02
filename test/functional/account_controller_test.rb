@@ -496,45 +496,123 @@ class AccountControllerTest < Redmine::ControllerTest
     assert_equal ['anotherAddress@foo.bar'], mail.to
   end
 
-  def test_lost_password_for_unknown_user_should_fail
+  def test_lost_password_for_unknown_user_should_not_reveal_account_state
     Token.delete_all
     assert_no_difference 'Token.count' do
-      post(
-        :lost_password,
-        :params => {
-          :mail => 'invalid@somenet.foo'
-        }
-      )
-      assert_redirected_to '/login'
-      assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+      assert_no_difference 'ActionMailer::Base.deliveries.size' do
+        post(
+          :lost_password,
+          :params => {
+            :mail => 'invalid@somenet.foo'
+          }
+        )
+      end
     end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
   end
 
-  def test_lost_password_for_non_active_user_should_fail
+  def test_lost_password_for_locked_user_should_not_reveal_account_state
     Token.delete_all
     assert User.find(2).lock!
     assert_no_difference 'Token.count' do
-      post(
-        :lost_password,
-        :params => {
-          :mail => 'JSmith@somenet.foo'
-        }
-      )
-      assert_redirected_to '/account/lost_password'
+      assert_no_difference 'ActionMailer::Base.deliveries.size' do
+        post(
+          :lost_password,
+          :params => {
+            :mail => 'JSmith@somenet.foo'
+          }
+        )
+      end
+    end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
+  end
+
+  def test_lost_password_for_registered_user_should_not_reveal_account_state
+    Token.delete_all
+    assert User.find(2).register!
+    with_settings :self_registration => '2' do
+      assert_no_difference 'Token.count' do
+        assert_no_difference 'ActionMailer::Base.deliveries.size' do
+          post(
+            :lost_password,
+            :params => {
+              :mail => 'JSmith@somenet.foo'
+            }
+          )
+        end
+      end
+    end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
+    assert_nil session[:registered_user_id]
+  end
+
+  def test_lost_password_for_registered_user_with_email_activation_should_send_an_activation_email
+    Token.delete_all
+    ActionMailer::Base.deliveries.clear
+    assert User.find(2).register!
+    with_settings :self_registration => '1' do
+      assert_difference 'Token.count' do
+        assert_difference 'ActionMailer::Base.deliveries.size' do
+          post(
+            :lost_password,
+            :params => {
+              :mail => 'JSmith@somenet.foo'
+            }
+          )
+        end
+      end
+    end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
+    assert_nil session[:registered_user_id]
+
+    token = Token.order(id: :desc).first
+    assert_equal User.find(2), token.user
+    assert_equal 'register', token.action
+    assert_equal ['jsmith@somenet.foo'], ActionMailer::Base.deliveries.last.to
+    assert_select_email do
+      assert_select "a[href=?]", "http://localhost:3000/account/activate?token=#{token.value}"
     end
   end
 
-  def test_lost_password_for_user_who_cannot_change_password_should_fail
+  def test_lost_password_for_user_who_cannot_change_password_should_not_reveal_account_state
+    Token.delete_all
     User.any_instance.stubs(:change_password_allowed?).returns(false)
     assert_no_difference 'Token.count' do
+      assert_no_difference 'ActionMailer::Base.deliveries.size' do
+        post(
+          :lost_password,
+          :params => {
+            :mail => 'JSmith@somenet.foo'
+          }
+        )
+      end
+    end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
+  end
+
+  def test_lost_password_should_not_reveal_account_state_when_the_token_cannot_be_saved
+    Token.any_instance.stubs(:save).returns(false)
+    assert_no_difference 'ActionMailer::Base.deliveries.size' do
       post(
         :lost_password,
         :params => {
           :mail => 'JSmith@somenet.foo'
         }
       )
-      assert_response :success
     end
+    assert_redirected_to '/login'
+    assert_equal I18n.t(:notice_account_lost_email_sent), flash[:notice]
+    assert_nil flash[:error]
   end
 
   def test_get_lost_password_with_token_should_redirect_with_token_in_session
