@@ -42,6 +42,10 @@ class ParameterFilteringTest < ActiveSupport::TestCase
     assert_equal '[FILTERED]', filter('twofa_totp_key' => 'secret')['twofa_totp_key']
   end
 
+  test "token should be filtered from logs" do
+    assert_equal '[FILTERED]', filter('token' => '1234567890abcdef1234567890abcdef12345678')['token']
+  end
+
   test "parameters merely containing key should not be over-filtered" do
     assert_equal 'fixes', filter('keywords' => 'fixes')['keywords']
   end
