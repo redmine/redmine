@@ -4,6 +4,36 @@ Redmine - project management software
 Copyright (C) 2006-  Jean-Philippe Lang
 https://www.redmine.org/
 
+== 2026-12-02 v6.0.13
+
+=== [Code cleanup/refactoring]
+
+* Defect #44809: System tests fail with Chrome 158 because Capybara cannot reset sessions
+
+=== [Gems support]
+
+* Defect #44703: Tests using a Regexp with :match in assert_select fail with Nokogiri 1.19.5 and later
+
+=== [Security]
+
+* Defect #44784: Authenticity token is written to server logs when opening the context menu
+* Defect #44707: XSS in macros written in the title of links and images
+* Defect #44719: XSS in HTML export of all wiki pages via page title
+* Defect #44732: Insufficient file type validation of images embedded in PDF export
+* Defect #44762: ReDoS in Textile style attribute sanitization
+* Defect #44769: A forum message can be assigned to a board of a project the user has no permission on
+* Defect #44770: A time entry can be moved to a project where the user is not allowed to log time
+* Defect #44790: DoS and broken Gantt PNG export due to ImageMagick 7 percent escapes in names
+* Defect #44794: Chained custom field filters are not visibility scoped, so an anonymous user can read restricted User and Version custom field values
+* Defect #44813: Stored Cross-Site Scripting via PostSanitization HTML Re-parsing
+* Defect #44815: CSV issue import creates relations to issues the user cannot see
+* Defect #44817: Do not reveal the account state on the lost password form
+* Patch #44816: Filter the token parameter from logs
+
+=== [UI]
+
+* Patch #44810: Align activity entry elements to the top
+
 == 2026-11-01 v6.0.12
 
 === [Security]

@@ -24,7 +24,7 @@ module Redmine
   module VERSION
     MAJOR = 6
     MINOR = 0
-    TINY  = 12
+    TINY  = 13
 
     # Branch values:
     # * official release: nil
