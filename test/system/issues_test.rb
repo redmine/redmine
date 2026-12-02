@@ -381,6 +381,19 @@ class IssuesSystemTest < ApplicationSystemTestCase
     assert page.first('#sidebar').has_content?(user.name)
   end
 
+  def test_context_menu_submenu_should_not_overflow_the_top_of_the_viewport
+    log_user('jsmith', 'jsmith')
+    page.current_window.resize_to(1024, 600)
+    visit '/issues'
+    # The menu does not fit below the click and is displayed above it
+    first('table.issues tr.issue td.updated_on').right_click
+    folder = find('#context-menu.reverse-y li.folder', text: 'Priority')
+    folder.hover
+    assert_operator page.evaluate_script('arguments[0].getBoundingClientRect().top', folder.find('ul')), :>=, 0
+  ensure
+    page.current_window.resize_to(1024, 900)
+  end
+
   def test_watch_issue_via_context_menu
     log_user('jsmith', 'jsmith')
     visit '/issues'
