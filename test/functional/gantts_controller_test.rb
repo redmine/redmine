@@ -184,6 +184,28 @@ class GanttsControllerTest < Redmine::ControllerTest
       assert_response :success
       assert_equal 'image/png', @response.media_type
     end
+
+    def test_gantt_should_export_to_png_with_special_characters_in_names
+      project = Project.find(1)
+      project.update!(:name => "eCookbook's %[project")
+      version = Version.generate!(:project => project, :name => "It's %w version", :effective_date => Date.today)
+      Issue.generate!(
+        :project => project, :fixed_version => version,
+        :subject => "It's a 50%[test] \\ issue",
+        :start_date => Date.today, :due_date => Date.today + 1
+      )
+
+      get(
+        :show,
+        :params => {
+          :project_id => 1,
+          :zoom => 4,
+          :format => 'png'
+        }
+      )
+      assert_response :success
+      assert_equal 'image/png', @response.media_type
+    end
   end
 
   def test_gantt_should_respect_gantt_months_limit_setting
