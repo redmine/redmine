@@ -1308,7 +1308,7 @@ class TimelogControllerTest < Redmine::ControllerTest
     assert_equal [entry.id.to_s], css_select('input[name="ids[]"]').map {|e| e.attr(:value)}
   end
 
-  def text_index_with_issue_subject_filter
+  def test_index_with_issue_subject_filter
     get(
       :index,
       :params => {
@@ -1318,7 +1318,7 @@ class TimelogControllerTest < Redmine::ControllerTest
       }
     )
     assert_response :success
-    assert_equal [3], css_select('input[name="ids[]"]').map {|e| e.attr(:value)}
+    assert_equal ['3'], css_select('input[name="ids[]"]').map {|e| e.attr(:value)}
   end
 
   def test_index_with_project_status_filter

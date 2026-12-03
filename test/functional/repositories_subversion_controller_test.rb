@@ -296,7 +296,7 @@ class RepositoriesSubversionControllerTest < Redmine::RepositoryControllerTest
       assert_select 'audio[src=?]', "/projects/subproject1/repository/#{@repository.id}/raw/subversion_test/folder/subfolder/chords.mp3"
     end
 
-    def text_entry_should_preview_markdown
+    def test_entry_should_preview_markdown
       get(
         :entry,
         :params => {
@@ -306,10 +306,10 @@ class RepositoriesSubversionControllerTest < Redmine::RepositoryControllerTest
         }
       )
       assert_response :success
-      assert_select 'div.wiki', :html => "<h1>Header 1</h1>\n\n<h2>Header 2</h2>\n\n<h3>Header 3</h3>"
+      assert_select 'div.wiki', :html => "<h1>Header 1</h1>\n<h2>Header 2</h2>\n<h3>Header 3</h3>"
     end
 
-    def text_entry_should_preview_textile
+    def test_entry_should_preview_textile
       get(
         :entry,
         :params => {
