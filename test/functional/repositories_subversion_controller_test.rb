@@ -254,6 +254,22 @@ class RepositoriesSubversionControllerTest < Redmine::RepositoryControllerTest
       end
     end
 
+    def test_entry_should_show_other_for_markup_if_too_big
+      with_settings :file_max_size_displayed => 0 do
+        get(
+          :entry,
+          :params => {
+            :id => PRJ_ID,
+            :repository_id => @repository.id,
+            :path => repository_path_hash(['subversion_test', 'folder', 'subfolder', 'testfile.md'])[:param]
+          }
+        )
+        assert_response :success
+        assert_select 'div.wiki', 0
+        assert_select 'p.nodata'
+      end
+    end
+
     def test_entry_should_display_images
       get(
         :entry,
