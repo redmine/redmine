@@ -51,7 +51,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
       html = render_erb("<%= wiki_textarea_tag('content[text]', 'Hello') %>")
 
       assert_select_in html, 'div.jstBlock', 0
-      assert_select_in html, 'textarea#content_text.wiki-edit'
+      assert_select_in html, 'textarea#content_text.wiki-edit:not([data-wiki-toolbar-target])'
     end
   end
 
@@ -63,7 +63,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     assert_not_deprecated(Rails.application.deprecators[:redmine]) do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
     end
-    assert_select_in html, 'textarea#notes'
+    assert_select_in html, 'textarea#notes:not([data-wiki-toolbar-target])'
     assert_select_in html, 'div.jstBlock', 0
   end
 
@@ -76,7 +76,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     Redmine::WikiFormatting.stubs(:helper_for).returns(helper)
 
     html = render_erb("<%= wiki_textarea_tag('notes') %>")
-    assert_select_in html, 'textarea#notes + div#editor-for-notes'
+    assert_select_in html, 'textarea#notes:not([data-wiki-toolbar-target]) + div#editor-for-notes'
     assert_select_in html, 'div.jstBlock', 0
   end
 
@@ -99,8 +99,8 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     end
     Redmine::WikiFormatting.stubs(:helper_for).returns(helper)
 
-    html = render_erb("<%= wiki_toolbar('notes', toolbar: false) { textarea_tag('notes') } %>")
-    assert_select_in html, 'textarea#notes'
+    html = render_erb("<%= wiki_toolbar('notes', toolbar: false) { textarea_tag('notes', '', wiki_textarea_options) } %>")
+    assert_select_in html, 'textarea#notes:not([data-wiki-toolbar-target])'
     assert_select_in html, '.jstBlock, #editor-for-notes', 0
   end
 

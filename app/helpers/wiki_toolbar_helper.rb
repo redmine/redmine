@@ -76,9 +76,11 @@ module WikiToolbarHelper
 
   # Adds the CSS class and the data attributes used by the wiki textareas
   def wiki_textarea_options(options = {})
-    options.merge(
-      class: ['wiki-edit', options[:class]].compact.join(' ').split.uniq.join(' '),
-      data: {wiki_toolbar_target: 'field'}.merge(options[:data] || {})
+    data = (options[:data] || {}).dup
+    data[:wiki_toolbar_target] ||= 'field' if Redmine::WikiToolbar.buttons(Setting.text_formatting)
+    merged = options.merge(
+      class: ['wiki-edit', options[:class]].compact.join(' ').split.uniq.join(' ')
     )
+    data.empty? ? merged.except(:data) : merged.merge(data: data)
   end
 end
