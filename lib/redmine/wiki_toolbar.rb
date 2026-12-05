@@ -23,7 +23,10 @@ module Redmine
   #
   # A text formatter displays the toolbar by defining WIKI_TOOLBAR_BUTTONS, the
   # groups of buttons, in its helper module. What each button inserts in the
-  # text is defined in app/javascript/wiki_formatting/<format>.js.
+  # text is defined in app/javascript/wiki_formatting/<syntax>.js, where
+  # <syntax> defaults to the formatter name and can be overridden via
+  # WIKI_TOOLBAR_SYNTAX (e.g. so custom formatters including a core helper
+  # inherit its JavaScript syntax module).
   module WikiToolbar
     LABELS = {
       'strong' => :label_wiki_toolbar_strong,
@@ -56,16 +59,12 @@ module Redmine
     # does not use the toolbar
     def self.buttons(format)
       helper = Redmine::WikiFormatting.helper_for(format)
-      return helper.wiki_toolbar_buttons if helper.respond_to?(:wiki_toolbar_buttons)
-
       helper_const(helper, :WIKI_TOOLBAR_BUTTONS)
     end
 
     # Returns the JavaScript syntax module name for the given text formatter
     def self.syntax_for(format)
       helper = Redmine::WikiFormatting.helper_for(format)
-      return helper.wiki_toolbar_syntax if helper.respond_to?(:wiki_toolbar_syntax)
-
       helper_const(helper, :WIKI_TOOLBAR_SYNTAX) || format.to_s
     end
 
