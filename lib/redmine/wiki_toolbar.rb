@@ -83,6 +83,14 @@ module Redmine
       SHORTCUTS[name]
     end
 
+    # Returns a Hash mapping shortcut key => button name for the given text formatter
+    def self.shortcuts_for(format)
+      buttons(format).to_a.flatten.each_with_object({}) do |name, map|
+        shortcut = shortcut_for(name)
+        map[shortcut] = name if shortcut
+      end
+    end
+
     def self.helper_const(helper, const_name)
       owner = helper.ancestors.take_while {|mod| mod != Object}.find {|mod| mod.const_defined?(const_name, false)}
       owner&.const_get(const_name, false)

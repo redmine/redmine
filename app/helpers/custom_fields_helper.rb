@@ -125,6 +125,18 @@ module CustomFieldsHelper
     custom_field_label_tag(name, custom_value, options.except(:wiki_toolbar, :preview_url).merge(:for_tag_id => tag_id)) + tag
   end
 
+  # Return custom field tag with its label tag wrapped in a paragraph, or in a
+  # form field for full text formatting custom fields since the wiki toolbar
+  # rendered around them can't be nested in a paragraph
+  def custom_field_form_field(name, custom_value, options={})
+    content = custom_field_tag_with_label(name, custom_value, options)
+    if custom_value.custom_field.full_text_formatting?
+      content_tag('div', content, :class => 'form-field')
+    else
+      content_tag('p', content)
+    end
+  end
+
   # Returns the custom field tag for when bulk editing objects
   #
   # Options:
@@ -145,15 +157,15 @@ module CustomFieldsHelper
   end
 
   # Yields the options of the custom field tag and renders the wiki toolbar
-  # around it if requested for a full text formatting custom field
+  # around it for a full text formatting custom field. The buttons and the
+  # preview are only rendered if options[:wiki_toolbar] is set.
   def with_custom_field_wiki_toolbar(custom_field, tag_id, options)
     tag_options = {:class => custom_field.css_classes}
     return yield(tag_options) unless custom_field.full_text_formatting?
 
     tag_options = wiki_textarea_options(tag_options.merge(:data => {:auto_complete => true}))
-    return yield(tag_options) unless options[:wiki_toolbar]
-
-    wiki_toolbar(tag_id, preview_url: options[:preview_url] || preview_text_path) {yield(tag_options)}
+    wiki_toolbar(tag_id, preview_url: options[:preview_url] || preview_text_path,
+                 toolbar: options[:wiki_toolbar].present?) {yield(tag_options)}
   end
 
   # Returns custom field value tag

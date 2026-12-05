@@ -14,6 +14,6 @@
   <% end %>
 
   <% @group.custom_field_values.each do |value| %>
-    <p><%= custom_field_tag_with_label :group, value %></p>
+    <%= custom_field_form_field :group, value %>
   <% end %>
 </div>

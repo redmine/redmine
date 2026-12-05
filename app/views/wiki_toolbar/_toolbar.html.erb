@@ -1,33 +1,42 @@
 <%# Wiki toolbar rendered around the field (the textarea), see WikiToolbarHelper#wiki_toolbar %>
 <% syntax = Redmine::WikiToolbar.syntax_for(Setting.text_formatting) %>
+<% toolbar = local_assigns.fetch(:toolbar, true) %>
+<% shortcuts = Redmine::WikiToolbar.shortcuts_for(Setting.text_formatting) %>
 <%= tag.div class: 'jstBlock', hidden: local_assigns[:adopt_field],
             data: {
               controller: 'wiki-toolbar',
-              action: 'keydown->wiki-toolbar#shortcut ' \
-                      'keydown.ctrl+shift+p@window->wiki-toolbar#togglePreview ' \
-                      'keydown.meta+shift+p@window->wiki-toolbar#togglePreview',
+              action: [
+                'keydown->wiki-toolbar#shortcut',
+                ('keydown.ctrl+shift+p@window->wiki-toolbar#togglePreview ' \
+                 'keydown.meta+shift+p@window->wiki-toolbar#togglePreview' if toolbar)
+              ].compact.join(' '),
               wiki_toolbar_format_value: Setting.text_formatting,
               wiki_toolbar_syntax_value: (syntax if syntax != Setting.text_formatting),
-              wiki_toolbar_preview_url_value: preview_url,
-              wiki_toolbar_help_url_value: help_wiki_syntax_path,
+              wiki_toolbar_shortcuts_value: shortcuts,
+              wiki_toolbar_preview_url_value: (preview_url if toolbar),
+              wiki_toolbar_help_url_value: (help_wiki_syntax_path if toolbar),
               wiki_toolbar_field_id_value: (field_id if local_assigns[:adopt_field])
             } do %>
-  <div class="jstTabs tabs">
-    <ul role="tablist">
-      <li>
-        <%= link_to l(:button_edit), '#', class: 'tab-edit selected', role: 'tab', aria: {selected: true},
-                    data: {wiki_toolbar_target: 'editTab', action: 'wiki-toolbar#edit:prevent'} %>
-      </li>
-      <li>
-        <%= link_to l(:label_preview), '#', class: 'tab-preview', role: 'tab', aria: {selected: false},
-                    data: {wiki_toolbar_target: 'previewTab', action: 'wiki-toolbar#preview:prevent'} %>
-      </li>
-      <li class="tab-elements"><%= render 'wiki_toolbar/buttons' %></li>
-    </ul>
-  </div>
+  <% if toolbar %>
+    <div class="jstTabs tabs">
+      <ul role="tablist">
+        <li>
+          <%= link_to l(:button_edit), '#', class: 'tab-edit selected', role: 'tab', aria: {selected: true},
+                      data: {wiki_toolbar_target: 'editTab', action: 'wiki-toolbar#edit:prevent'} %>
+        </li>
+        <li>
+          <%= link_to l(:label_preview), '#', class: 'tab-preview', role: 'tab', aria: {selected: false},
+                      data: {wiki_toolbar_target: 'previewTab', action: 'wiki-toolbar#preview:prevent'} %>
+        </li>
+        <li class="tab-elements"><%= render 'wiki_toolbar/buttons' %></li>
+      </ul>
+    </div>
+  <% end %>
   <div class="jstEditor" data-wiki-toolbar-target="editor">
     <%= field %>
-    <%= tag.div class: 'wiki wiki-preview hidden', id: "preview_#{field_id}", data: {wiki_toolbar_target: 'preview'} %>
+    <% if toolbar %>
+      <%= tag.div class: 'wiki wiki-preview hidden', id: "preview_#{field_id}", data: {wiki_toolbar_target: 'preview'} %>
+    <% end %>
   </div>
-  <%= render 'wiki_toolbar/menus' %>
+  <%= render 'wiki_toolbar/menus' if toolbar %>
 <% end %>

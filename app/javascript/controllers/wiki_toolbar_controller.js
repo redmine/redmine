@@ -17,6 +17,7 @@ export default class extends Controller {
   static values = {
     format: String,
     syntax: String,
+    shortcuts: Object,
     previewUrl: String,
     helpUrl: String,
     // Only set by the deprecated wikitoolbar_for helper
@@ -88,10 +89,10 @@ export default class extends Controller {
     if (event.target !== this.field || event.shiftKey || event.altKey) return
     if (!(isMac ? event.metaKey : event.ctrlKey)) return
 
-    const button = this.toolbarTarget.querySelector(`[data-wiki-toolbar-shortcut="${event.key.toLowerCase()}"]`)
-    if (button) {
+    const key = event.key.toLowerCase()
+    if (Object.hasOwn(this.shortcutsValue, key)) {
       event.preventDefault()
-      button.click()
+      this.apply({ params: { button: this.shortcutsValue[key] } })
     }
   }
 
@@ -333,6 +334,7 @@ export default class extends Controller {
   }
 
   addShortcutsToTitles() {
+    if (!this.hasToolbarTarget) return
     this.toolbarTarget.querySelectorAll('[data-wiki-toolbar-shortcut]').forEach((button) => {
       const key = button.dataset.wikiToolbarShortcut.toUpperCase()
       button.title = `${button.textContent} (${isMac ? '⌘' : 'Ctrl+'}${key})`

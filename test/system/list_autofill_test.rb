@@ -348,4 +348,21 @@ class ListAutofillSystemTest < ApplicationSystemTestCase
       end
     end
   end
+
+  def test_autofill_in_full_text_custom_field_without_toolbar
+    field = ProjectCustomField.create!(:name => 'Long text', :field_format => 'text',
+                                       :text_formatting => 'full', :visible => true)
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/settings'
+
+      # Wiki toolbar without its buttons and preview inside div.form-field
+      within("div.form-field div.jstBlock:has(#project_custom_field_values_#{field.id})") do
+        assert_selector "div.jstEditor #project_custom_field_values_#{field.id}"
+        assert_no_selector '.jstTabs'
+        textarea = find("#project_custom_field_values_#{field.id}")
+        textarea.send_keys('* First item', :enter)
+        assert_equal("* First item\n* ", textarea.value)
+      end
+    end
+  end
 end

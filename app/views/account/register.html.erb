@@ -34,7 +34,7 @@
 <% end %>
 
 <% @user.custom_field_values.select {|v| (Setting.show_custom_fields_on_registration? && v.editable?) || v.required?}.each do |value| %>
-  <p><%= custom_field_tag_with_label :user, value %></p>
+  <%= custom_field_form_field :user, value %>
 <% end %>
 </div>
 

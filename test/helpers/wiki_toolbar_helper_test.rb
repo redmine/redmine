@@ -68,6 +68,30 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     assert_select_in html, 'div.jstBlock', 0
   end
 
+  def test_wiki_toolbar_without_toolbar_should_render_the_textarea_inside_the_editor
+    with_settings :text_formatting => 'textile' do
+      html = render_erb("<%= wiki_toolbar('notes', toolbar: false) { textarea_tag('notes', '', wiki_textarea_options) } %>")
+      assert_select_in html,
+                       'div.jstBlock[data-controller=wiki-toolbar][data-action="keydown->wiki-toolbar#shortcut"]' \
+                       '[data-wiki-toolbar-format-value=textile][data-wiki-toolbar-shortcuts-value]' \
+                       ' div.jstEditor[data-wiki-toolbar-target=editor] textarea#notes[data-wiki-toolbar-target=field]'
+      assert_select_in html, '.jstTabs, .wiki-preview, [popover]', 0
+    end
+  end
+
+  def test_wiki_toolbar_without_toolbar_should_render_only_the_field_for_a_formatter_without_buttons
+    helper = Module.new do
+      def wikitoolbar_for(field_id, preview_url)
+        tag.div(:id => "editor-for-#{field_id}")
+      end
+    end
+    Redmine::WikiFormatting.stubs(:helper_for).returns(helper)
+
+    html = render_erb("<%= wiki_toolbar('notes', toolbar: false) { textarea_tag('notes') } %>")
+    assert_select_in html, 'textarea#notes'
+    assert_select_in html, '.jstBlock, #editor-for-notes', 0
+  end
+
   def test_wiki_textarea_tag_should_not_duplicate_the_wiki_edit_class
     with_settings :text_formatting => 'textile' do
       html = render_erb("<%= wiki_textarea_tag('notes', '', :class => 'wiki-edit other') %>")
@@ -151,6 +175,18 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     end
   end
 
+  def test_shortcuts_should_map_keys_to_buttons_with_and_without_toolbar
+    with_settings :text_formatting => 'common_mark' do
+      ['true', 'false'].each do |toolbar|
+        html = render_erb("<%= wiki_toolbar('notes', toolbar: #{toolbar}) { textarea_tag('notes', '', wiki_textarea_options) } %>")
+        block = Nokogiri::HTML.fragment(html).at_css('.jstBlock')
+
+        assert_equal({'b' => 'strong', 'i' => 'em', 'u' => 'ins'}, JSON.parse(block['data-wiki-toolbar-shortcuts-value']))
+        assert_includes block['data-action'].split, 'keydown->wiki-toolbar#shortcut'
+      end
+    end
+  end
+
   def test_precode_menu_should_list_the_user_languages
     User.current = User.find(2)
     User.current.pref.update!(:toolbar_language_options => 'ruby,python')
@@ -207,6 +243,28 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     end
   end
 
+  def test_custom_field_form_field_should_wrap_full_text_custom_field_in_a_form_field
+    field = ProjectCustomField.create!(:name => 'Long text', :field_format => 'text', :text_formatting => 'full')
+    value = CustomFieldValue.new(:custom_field => field, :customized => Project.new)
+
+    with_settings :text_formatting => 'common_mark' do
+      html = render_erb("<%= custom_field_form_field(:project, value) %>", :value => value)
+      assert_select_in html, 'p', 0
+      assert_select_in html, "div.form-field > label[for=project_custom_field_values_#{field.id}] + div.jstBlock" \
+                             " textarea#project_custom_field_values_#{field.id}"
+    end
+  end
+
+  def test_custom_field_form_field_should_wrap_other_custom_field_in_a_paragraph
+    field = ProjectCustomField.create!(:name => 'Short text', :field_format => 'string')
+    value = CustomFieldValue.new(:custom_field => field, :customized => Project.new)
+
+    html = render_erb("<%= custom_field_form_field(:project, value, :required => true) %>", :value => value)
+    assert_select_in html, 'div.form-field', 0
+    assert_select_in html, "p > label[for=project_custom_field_values_#{field.id}] span.required"
+    assert_select_in html, "p > input#project_custom_field_values_#{field.id}"
+  end
+
   def test_custom_field_tag_with_wiki_toolbar
     field = IssueCustomField.create!(:name => 'Long text', :field_format => 'text', :text_formatting => 'full')
     value = CustomFieldValue.new(:custom_field => field, :customized => Issue.new)
@@ -217,8 +275,16 @@ class WikiToolbarHelperTest < Redmine::HelperTest
       assert_select_in html, "div.jstBlock[data-wiki-toolbar-preview-url-value='/preview'] textarea#issue_custom_field_values_#{field.id}.wiki-edit"
 
       html = render_erb("<%= custom_field_tag_with_label(:issue, value) %>", :value => value)
-      assert_select_in html, 'div.jstBlock', 0
-      assert_select_in html, "textarea#issue_custom_field_values_#{field.id}.wiki-edit[data-auto-complete=true]"
+      assert_select_in html, "label[for=issue_custom_field_values_#{field.id}]"
+      # The editing behaviors and shortcuts are enabled by the wiki toolbar without its buttons and preview
+      assert_select_in html,
+                       'div.jstBlock[data-controller=wiki-toolbar][data-action="keydown->wiki-toolbar#shortcut"]' \
+                       '[data-wiki-toolbar-format-value=common_mark][data-wiki-toolbar-shortcuts-value]' do
+        assert_select 'div.jstEditor[data-wiki-toolbar-target=editor]' do
+          assert_select "textarea#issue_custom_field_values_#{field.id}.wiki-edit[data-auto-complete=true][data-wiki-toolbar-target=field]"
+        end
+        assert_select '.jstTabs, .jstElements, .wiki-preview, [popover]', 0
+      end
     end
   end
 

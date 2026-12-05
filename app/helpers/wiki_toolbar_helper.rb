@@ -33,17 +33,22 @@ module WikiToolbarHelper
   end
 
   # Renders the wiki toolbar around the textarea returned by the block. The
-  # textarea must be rendered with the options returned by
-  # #wiki_textarea_options.
-  def wiki_toolbar(field_id, preview_url: preview_text_path, &)
+  # toolbar provides the formatter's editing behaviors; with toolbar: false,
+  # only those behaviors and keyboard shortcuts are enabled, without buttons,
+  # menus or preview. The textarea must be rendered with the options returned
+  # by #wiki_textarea_options.
+  def wiki_toolbar(field_id, preview_url: preview_text_path, toolbar: true, &)
     field = capture(&)
     unless Redmine::WikiToolbar.buttons(Setting.text_formatting)
+      return field unless toolbar
+
       # Text formatters that don't use the toolbar can provide their own editor
       return field + wikitoolbar_for(field_id, preview_url).to_s
     end
 
-    heads_for_wiki_formatter
-    render(partial: 'wiki_toolbar/toolbar', locals: {field_id: field_id, field: field, preview_url: preview_url})
+    heads_for_wiki_formatter if toolbar
+    render(partial: 'wiki_toolbar/toolbar',
+           locals: {field_id: field_id, field: field, preview_url: preview_url, toolbar: toolbar})
   end
 
   # Returns the data attributes of a toolbar button
@@ -62,7 +67,7 @@ module WikiToolbarHelper
   end
 
   # Adds the CSS class and the data attributes used by the wiki textareas
-  def wiki_textarea_options(options)
+  def wiki_textarea_options(options = {})
     options.merge(
       class: ['wiki-edit', options[:class]].compact.join(' ').split.uniq.join(' '),
       data: {wiki_toolbar_target: 'field'}.merge(options[:data] || {})
