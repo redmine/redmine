@@ -43,7 +43,15 @@ module WikiToolbarHelper
       return field unless toolbar
 
       # Text formatters that don't use the toolbar can provide their own editor
-      return field + wikitoolbar_for(field_id, preview_url).to_s
+      helper = Redmine::WikiFormatting.helper_for(Setting.text_formatting)
+      editor =
+        if helper.method_defined?(:wikitoolbar_for) &&
+           ![Redmine::WikiToolbar::Helper, Redmine::WikiFormatting::NullFormatter::Helper].include?(
+             helper.instance_method(:wikitoolbar_for).owner
+           )
+          wikitoolbar_for(field_id, preview_url)
+        end
+      return safe_join([field, editor].compact)
     end
 
     heads_for_wiki_formatter if toolbar

@@ -55,6 +55,18 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     end
   end
 
+  def test_wiki_textarea_tag_should_not_emit_deprecation_for_helper_including_wiki_toolbar_without_buttons
+    helper = Module.new {include Redmine::WikiToolbar::Helper}
+    Redmine::WikiFormatting.stubs(:helper_for).returns(helper)
+
+    html = nil
+    assert_not_deprecated(Rails.application.deprecators[:redmine]) do
+      html = render_erb("<%= wiki_textarea_tag('notes') %>")
+    end
+    assert_select_in html, 'textarea#notes'
+    assert_select_in html, 'div.jstBlock', 0
+  end
+
   def test_wiki_textarea_tag_should_render_the_editor_of_a_formatter_without_toolbar_buttons
     helper = Module.new do
       def wikitoolbar_for(field_id, preview_url)
@@ -286,6 +298,21 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select '.jstTabs, .jstElements, .wiki-preview, [popover]', 0
       end
     end
+  end
+
+  def test_custom_field_tag_with_label_should_preserve_for_with_custom_editor
+    field = IssueCustomField.create!(:name => 'Long text', :field_format => 'text', :text_formatting => 'full')
+    value = CustomFieldValue.new(:custom_field => field, :customized => Issue.new)
+    helper = Module.new do
+      def wikitoolbar_for(field_id, preview_url)
+        tag.div(:id => "editor-for-#{field_id}")
+      end
+    end
+    Redmine::WikiFormatting.stubs(:helper_for).returns(helper)
+
+    html = render_erb("<%= custom_field_tag_with_label(:issue, value, :wiki_toolbar => true) %>", :value => value)
+    assert_select_in html, "label[for=issue_custom_field_values_#{field.id}]"
+    assert_select_in html, "textarea#issue_custom_field_values_#{field.id} + div#editor-for-issue_custom_field_values_#{field.id}"
   end
 
   def test_setting_textarea_with_wiki_toolbar

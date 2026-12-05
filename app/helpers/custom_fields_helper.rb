@@ -118,7 +118,7 @@ module CustomFieldsHelper
   def custom_field_tag_with_label(name, custom_value, options={})
     tag = custom_field_tag(name, custom_value, options.slice(:wiki_toolbar, :preview_url))
     tag_id = nil
-    ids = tag.scan(/ id="(.+?)"/).flatten.grep_v(/\Apreview_/)
+    ids = tag.scan(/<(?:input|select|textarea)\b[^>]*?\sid="([^"]+)"/).flatten
     if ids.size == 1
       tag_id = ids.first
     end
