@@ -6,6 +6,6 @@
   <p><%= f.check_box :is_default %></p>
 
   <% @enumeration.custom_field_values.each do |value| %>
-    <%= custom_field_form_field :enumeration, value %>
+    <%= custom_field_form_field :enumeration, value, :wiki_toolbar => true %>
   <% end %>
 </div>

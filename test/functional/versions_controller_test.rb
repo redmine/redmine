@@ -251,10 +251,14 @@ class VersionsControllerTest < Redmine::ControllerTest
   end
 
   def test_new_from_issue_form
+    cf = VersionCustomField.generate!(:field_format => 'text', :text_formatting => 'full')
     @request.session[:user_id] = 2
     get :new, :params => {:project_id => '1'}, :xhr => true
     assert_response :success
     assert_equal 'text/javascript', response.media_type
+    # The wiki toolbar is not displayed in the modal
+    assert_include "version_custom_field_values_#{cf.id}", response.body
+    assert_not_include 'jstTabs', response.body
   end
 
   def test_create

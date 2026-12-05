@@ -116,13 +116,13 @@ class KeyboardShortcutsTest < ApplicationSystemTestCase
   end
 
   def test_keyboard_shortcuts_in_full_text_custom_field_without_toolbar
-    field = ProjectCustomField.create!(:name => 'Long text', :field_format => 'text',
-                                       :text_formatting => 'full', :visible => true)
+    field = UserCustomField.create!(:name => 'Long text', :field_format => 'text',
+                                    :text_formatting => 'full', :editable => true)
     with_settings :text_formatting => 'common_mark' do
       log_user('jsmith', 'jsmith')
-      visit '/projects/ecookbook/settings'
+      visit '/my/account'
 
-      textarea = find("div.form-field div.jstBlock div.jstEditor textarea#project_custom_field_values_#{field.id}")
+      textarea = find("div.form-field div.jstBlock div.jstEditor textarea#user_custom_field_values_#{field.id}")
       textarea.click.send_keys([modifier_key, 'b'])
       assert_equal '****', textarea.value
 

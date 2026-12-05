@@ -6,7 +6,7 @@
   <div class="form-field"><%= f.wiki_textarea :description, :cols => 60, :rows => 15, :data => {:auto_complete => true} %></div>
 
   <% @document.custom_field_values.each do |value| %>
-    <%= custom_field_form_field :document, value %>
+    <%= custom_field_form_field :document, value, :wiki_toolbar => true %>
   <% end %>
 
   <% if @document.new_record? %>

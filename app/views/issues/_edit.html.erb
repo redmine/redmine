@@ -23,7 +23,7 @@
         </div>
         <p><%= time_entry.text_field :comments, :size => 60 %></p>
         <% @time_entry.editable_custom_field_values.each do |value| %>
-          <%= custom_field_form_field :time_entry, value %>
+          <%= custom_field_form_field :time_entry, value, :wiki_toolbar => true, :preview_url => preview_issue_path(:project_id => @project, :issue_id => @issue) %>
         <% end %>
         <% end %>
     </fieldset>

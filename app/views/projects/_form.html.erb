@@ -24,7 +24,7 @@
 <% end %>
 
 <% @project.visible_custom_field_values.each do |value| %>
-  <%= custom_field_form_field :project, value %>
+  <%= custom_field_form_field :project, value, :wiki_toolbar => true %>
 <% end %>
 <%= call_hook(:view_projects_form, :project => @project, :form => f) %>
 </div>

@@ -15,7 +15,8 @@
 <% end %>
 
 <% @version.visible_custom_field_values.each do |value| %>
-  <%= custom_field_form_field :version, value %>
+  <%# The wiki toolbar is not styled in the modal opened from the issue form %>
+  <%= custom_field_form_field :version, value, :wiki_toolbar => !request.xhr? %>
 <% end %>
 
 </div>
