@@ -32,15 +32,23 @@ export default class extends Controller {
     if (!this.hasFieldTarget && this.hasFieldIdValue) this.adoptField()
     if (!this.hasFieldTarget) return
 
+    this.fieldAbortController = new AbortController()
+    const { signal } = this.fieldAbortController
     const syntax = this.syntaxValue || this.formatValue
     this.syntaxLoaded ??= import(`wiki_formatting/${syntax}`)
-      .then((module) => { this.syntax = module.default })
       .catch((error) => console.error(`Wiki toolbar syntax not found for ${syntax}`, error))
+    this.syntaxLoaded.then((module) => {
+      if (!module || signal.aborted) return
+      this.syntax = module.default
+      module.setup?.(this.field, { signal })
+    })
     this.addShortcutsToTitles()
   }
 
   disconnect() {
     this.element.removeEventListener('pointerdown', this.trackMenuButtonPress)
+    this.fieldAbortController?.abort()
+    this.fieldAbortController = null
     this.closeMenu()
     this.previewRequest?.abort()
     if (this.constructor.lastPreviewed === this) this.constructor.lastPreviewed = null

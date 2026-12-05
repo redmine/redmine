@@ -1,159 +1,99 @@
-import { Controller } from '@hotwired/stimulus'
+/**
+ * Redmine - project management software
+ * Copyright (C) 2006-  Jean-Philippe Lang
+ * This code is released under the GNU General Public License.
+ */
 
-class CommonMarkTableFormatter {
-  format(rows) {
-    const output = []
-    output.push(this.#formatRow(rows[0]))
+function htmlFromClipboard(event) {
+  const clipboardData = event.clipboardData
+  if (!clipboardData) return null
 
-    const separator = rows[0].map(() => '--').join(' | ')
-    output.push(`| ${separator} |`)
-
-    for (let i = 1; i < rows.length; i++) {
-      output.push(this.#formatRow(rows[i]))
-    }
-
-    return output.join('\n')
-  }
-
-  #formatRow(row) {
-    return `| ${row.map(cell => this.#formatCell(cell)).join(' | ')} |`
-  }
-
-  #formatCell(cell) {
-    return cell
-      .replaceAll('|', '\\|')
-      .replaceAll('\n', '<br>')
-  }
+  return clipboardData.getData('text/html') || null
 }
 
-class TextileTableFormatter {
-  format(rows) {
-    const output = []
-    output.push(this.#formatHeader(rows[0]))
+function extractTable(html) {
+  const doc = new DOMParser().parseFromString(html.replace(/\r?\n/g, ''), 'text/html')
+  if (!doc.body) return null
 
-    for (let i = 1; i < rows.length; i++) {
-      output.push(this.#formatRow(rows[i]))
-    }
+  const tables = doc.body.querySelectorAll('table')
+  if (tables.length !== 1) return null
 
-    return output.join('\n')
-  }
+  const clone = doc.body.cloneNode(true)
+  // Ignore metadata elements and confirm that nothing remains outside the table.
+  clone.querySelectorAll('meta, style, link, title, table').forEach(element => element.remove())
 
-  #formatHeader(row) {
-    return `|_. ${row.map(cell => this.#formatCell(cell)).join(' |_. ')} |`
-  }
-
-  #formatRow(row) {
-    return `| ${row.map(cell => this.#formatCell(cell)).join(' | ')} |`
-  }
-
-  #formatCell(cell) {
-    return cell.replaceAll('|', '&#124;')
-  }
+  return clone.textContent.trim() === '' ? tables[0] : null
 }
 
-export default class extends Controller {
-  handlePaste(event) {
-    const formatter = this.#tableFormatterFor(event.params.textFormatting)
-    if (!formatter) return
+function extractCellText(cell) {
+  const clone = cell.cloneNode(true)
 
-    const html = this.#htmlFromClipboard(event)
-    if (!html) return
+  // Treat <br> as an in-cell line break and keep it as an internal newline
+  // so each formatter can render it appropriately.
+  clone.querySelectorAll('br').forEach(br => {
+    br.replaceWith('\n')
+  })
 
-    // Extract the table only when the pasted HTML consists of a single table.
-    const table = this.#extractTable(html)
-    if (!table) return
+  return clone.textContent
+}
 
-    const tableData = this.#buildTableData(table)
-    if (!tableData) return
-
-    const formattedTable = formatter.format(tableData)
-    if (!formattedTable) return
-
-    event.preventDefault()
-    this.#insertTextAtCursor(event.currentTarget, formattedTable)
-  }
-
-  // private
-
-  #tableFormatterFor(textFormatting) {
-    switch (textFormatting) {
-      case 'common_mark':
-        return new CommonMarkTableFormatter()
-      case 'textile':
-        return new TextileTableFormatter()
-      default:
-        return null
+function buildTableData(table) {
+  const rows = []
+  table.querySelectorAll('tr').forEach(tr => {
+    const cells = []
+    tr.querySelectorAll('td, th').forEach(cell => {
+      cells.push(extractCellText(cell).trim())
+    })
+    if (cells.length > 0) {
+      rows.push(cells)
     }
-  }
+  })
 
-  #htmlFromClipboard(event) {
-    const clipboardData = event.clipboardData
-    if (!clipboardData) return null
+  if (rows.length < 2) return null
 
-    return clipboardData.getData('text/html') || null
-  }
+  const maxColumns = rows.reduce((currentMax, row) => Math.max(currentMax, row.length), 0)
+  if (maxColumns < 2) return null
 
-  #extractTable(html) {
-    const doc = new DOMParser().parseFromString(html.replace(/\r?\n/g, ''), 'text/html')
-    if (!doc.body) return null
+  rows.forEach(row => {
+    while (row.length < maxColumns) {
+      row.push('')
+    }
+  })
 
-    const tables = doc.body.querySelectorAll('table')
-    if (tables.length !== 1) return null
+  return rows
+}
 
-    const clone = doc.body.cloneNode(true)
-    // Ignore metadata elements and confirm that nothing remains outside the table.
-    clone.querySelectorAll('meta, style, link, title, table').forEach(element => element.remove())
+function insertTextAtCursor(input, text) {
+  const { selectionStart, selectionEnd } = input
+  const replacement = `${text}\n\n`
 
-    return clone.textContent.trim() === '' ? tables[0] : null
-  }
+  input.setRangeText(replacement, selectionStart, selectionEnd, 'end')
+  const newCursorPos = selectionStart + replacement.length
+  input.setSelectionRange(newCursorPos, newCursorPos)
 
-  #buildTableData(table) {
-    const rows = []
-    table.querySelectorAll('tr').forEach(tr => {
-      const cells = []
-      tr.querySelectorAll('td, th').forEach(cell => {
-        cells.push(this.#extractCellText(cell).trim())
-      })
-      if (cells.length > 0) {
-        rows.push(cells)
-      }
-    })
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+}
 
-    if (rows.length < 2) return null
+function handleTablePaste(event, formatTable) {
+  const html = htmlFromClipboard(event)
+  if (!html) return
 
-    const maxColumns = rows.reduce((currentMax, row) => Math.max(currentMax, row.length), 0)
-    if (maxColumns < 2) return null
+  // Extract the table only when the pasted HTML consists of a single table.
+  const table = extractTable(html)
+  if (!table) return
 
-    rows.forEach(row => {
-      while (row.length < maxColumns) {
-        row.push('')
-      }
-    })
+  const tableData = buildTableData(table)
+  if (!tableData) return
 
-    return rows
-  }
+  const formattedTable = formatTable(tableData)
+  if (!formattedTable) return
 
-  #extractCellText(cell) {
-    const clone = cell.cloneNode(true)
+  event.preventDefault()
+  insertTextAtCursor(event.currentTarget, formattedTable)
+}
 
-    // Treat <br> as an in-cell line break and keep it as an internal newline
-    // so each formatter can render it appropriately.
-    clone.querySelectorAll('br').forEach(br => {
-      br.replaceWith('\n')
-    })
-
-    return clone.textContent
-  }
-
-  #insertTextAtCursor(input, text) {
-    const { selectionStart, selectionEnd } = input
-
-    const replacement = `${text}\n\n`
-
-    input.setRangeText(replacement, selectionStart, selectionEnd, 'end')
-    const newCursorPos = selectionStart + replacement.length
-    input.setSelectionRange(newCursorPos, newCursorPos)
-
-    input.dispatchEvent(new Event('input', { bubbles: true }))
-  }
+export function enableTablePaste(field, formatTable, { signal } = {}) {
+  field.addEventListener('paste', (event) => {
+    handleTablePaste(event, formatTable)
+  }, { signal })
 }

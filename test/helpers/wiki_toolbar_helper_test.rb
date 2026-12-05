@@ -40,7 +40,6 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select 'div.jstEditor' do
           assert_select 'textarea#content_text.wiki-edit[name=?][rows="5"][data-wiki-toolbar-target=field][data-auto-complete=true]',
                         'content[text]', :text => 'Hello'
-          assert_select 'textarea[data-controller=?]', 'list-autofill selection-indent table-paste'
           assert_select 'textarea + div.wiki-preview.hidden#preview_content_text[data-wiki-toolbar-target=preview]'
         end
       end

@@ -1,45 +1,50 @@
-import { Controller } from '@hotwired/stimulus'
+/**
+ * Redmine - project management software
+ * Copyright (C) 2006-  Jean-Philippe Lang
+ * This code is released under the GNU General Public License.
+ */
 
-export default class extends Controller {
-  #spaces = 2
+function indentLine(line, spaces) {
+  return ' '.repeat(spaces) + line
+}
 
-  run(event) {
-    const format = event.params.textFormatting
-    if (format !== 'common_mark') return
+function unindentLine(line, spaces) {
+  const currentIndent = line.match(/^( *)/)[1].length
+  const remove = Math.min(spaces, currentIndent)
+  return line.slice(remove)
+}
 
-    const input = event.currentTarget
-    const { selectionStart, selectionEnd, value } = input
-    const hasSelection = selectionStart !== selectionEnd
-    if (!hasSelection) return
-    const start = value.lastIndexOf("\n", selectionStart - 1) + 1
-    const adjustedSelectionEnd = value[selectionEnd - 1] === "\n" ? selectionEnd - 1 : selectionEnd
-    const end = value.indexOf("\n", adjustedSelectionEnd)
-    const endPos = end === -1 ? value.length : end
-    const selectedText = value.slice(start, endPos)
-    const lines = selectedText.split("\n")
+function indentSelection(event, spaces = 2) {
+  const input = event.currentTarget
+  const { selectionStart, selectionEnd, value } = input
+  if (selectionStart === selectionEnd) return
 
-    event.preventDefault()
+  const start = value.lastIndexOf('\n', selectionStart - 1) + 1
+  const adjustedSelectionEnd = value[selectionEnd - 1] === '\n' ? selectionEnd - 1 : selectionEnd
+  const end = value.indexOf('\n', adjustedSelectionEnd)
+  const endPos = end === -1 ? value.length : end
+  const selectedText = value.slice(start, endPos)
+  const lines = selectedText.split('\n')
 
-    const newLines = event.shiftKey
-      ? lines.map(line => this.#unindentLine(line))
-      : lines.map(line => this.#indentLine(line))
+  event.preventDefault()
 
-    const newText = newLines.join("\n")
+  const newLines = event.shiftKey
+    ? lines.map(line => unindentLine(line, spaces))
+    : lines.map(line => indentLine(line, spaces))
 
-    input.setRangeText(newText, start, endPos, "preserve")
-    input.setSelectionRange(
-      Math.max(start, selectionStart + newLines[0].length - lines[0].length),
-      selectionEnd + newText.length - selectedText.length
-    )
-  }
+  const newText = newLines.join('\n')
 
-  #indentLine(line) {
-    return " ".repeat(this.#spaces) + line
-  }
+  input.setRangeText(newText, start, endPos, 'preserve')
+  input.setSelectionRange(
+    Math.max(start, selectionStart + newLines[0].length - lines[0].length),
+    selectionEnd + newText.length - selectedText.length
+  )
+}
 
-  #unindentLine(line) {
-    const currentIndent = line.match(/^( *)/)[1].length
-    const remove = Math.min(this.#spaces, currentIndent)
-    return line.slice(remove)
-  }
+export function enableSelectionIndent(field, { signal, spaces = 2 } = {}) {
+  field.addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' && !event.ctrlKey && !event.altKey && !event.metaKey) {
+      indentSelection(event, spaces)
+    }
+  }, { signal })
 }

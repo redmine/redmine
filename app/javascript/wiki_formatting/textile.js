@@ -4,8 +4,16 @@
  * This code is released under the GNU General Public License.
  */
 
+import { enableListAutofill } from 'wiki_formatting/list_autofill'
+import { enableTablePaste } from 'wiki_formatting/table_paste'
+
 // Textile markup inserted by the wiki toolbar buttons.
 // Each function receives the editor (the wiki-toolbar controller).
+
+export function setup(field, options) {
+  enableListAutofill(field, formatListLine, options)
+  enableTablePaste(field, formatTable, options)
+}
 
 const heading = (level) => (editor) =>
   editor.wrapLines(`h${level}. `, '', (text) => text.replace(/^h\d+\.\s+/, ''))
@@ -35,4 +43,35 @@ export default {
 
   link: (editor) => editor.wrap('[[', ']]'),
   img: (editor) => editor.wrap('!', '!')
+}
+
+// List autofill
+// Examples:
+// '# ordered text'            → marker='#',  content='ordered text'
+// '## nested ordered text'    → marker='##', content='nested ordered text'
+// '* unordered text'          → marker='*',  content='unordered text'
+// '** nested unordered text'  → marker='**', content='nested unordered text'
+function formatListLine(line) {
+  const match = line.match(/^(?<marker>[*#]+) (?<content>.*)$/)
+  if (!match) return null
+
+  const { marker, content } = match.groups
+  return content === ''
+    ? { action: 'remove' }
+    : { action: 'insert', text: `${marker} ` }
+}
+
+// Table paste
+const formatTextileCell = (cell) => cell.replaceAll('|', '&#124;')
+const formatTextileHeader = (row) => `|_. ${row.map(formatTextileCell).join(' |_. ')} |`
+const formatTextileRow = (row) => `| ${row.map(formatTextileCell).join(' | ')} |`
+
+function formatTable(rows) {
+  const output = [formatTextileHeader(rows[0])]
+
+  for (let i = 1; i < rows.length; i++) {
+    output.push(formatTextileRow(rows[i]))
+  }
+
+  return output.join('\n')
 }

@@ -65,7 +65,7 @@ module WikiToolbarHelper
   def wiki_textarea_options(options)
     options.merge(
       class: ['wiki-edit', options[:class]].compact.join(' ').split.uniq.join(' '),
-      data: wiki_textarea_stimulus_attributes.merge(wiki_toolbar_target: 'field').merge(options[:data] || {})
+      data: {wiki_toolbar_target: 'field'}.merge(options[:data] || {})
     )
   end
 end
