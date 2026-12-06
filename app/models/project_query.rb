@@ -66,7 +66,7 @@ class ProjectQuery < Query
   def initialize_available_filters
     add_available_filter(
       "status",
-      :type => :list, :values => lambda {project_statuses_values}
+      :type => :list_optional, :values => lambda {project_statuses_values}
     )
     add_available_filter(
       "id",
