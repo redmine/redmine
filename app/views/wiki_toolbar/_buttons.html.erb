@@ -5,7 +5,8 @@
       <% if index > 0 %><span class="jstSpacer">&nbsp;</span><% end %>
       <% names.each do |name| %>
         <% title = l(Redmine::WikiToolbar.label_for(name)) %>
-        <%= tag.button tag.span(title), type: 'button', class: "jstb_#{name}", title: title, tabindex: 200,
+        <%= tag.button safe_join([wiki_toolbar_button_icon(name), tag.span(title)].compact),
+                       type: 'button', class: "jstb_#{name}", title: title, tabindex: 200,
                        aria: ({haspopup: true, expanded: false} if Redmine::WikiToolbar.menus.include?(name)),
                        data: wiki_toolbar_button_data(name) %>
       <% end %>

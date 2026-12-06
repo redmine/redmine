@@ -74,6 +74,13 @@ module WikiToolbarHelper
     data
   end
 
+  # Returns the SVG sprite icon for the given toolbar button, or nil if none
+  def wiki_toolbar_button_icon(name)
+    return unless Redmine::WikiToolbar::LABELS.key?(name) && name != 'pre'
+
+    sprite_icon("wiki-toolbar-#{name}", size: 16)
+  end
+
   # Adds the CSS class and the data attributes used by the wiki textareas
   def wiki_textarea_options(options = {})
     data = (options[:data] || {}).dup

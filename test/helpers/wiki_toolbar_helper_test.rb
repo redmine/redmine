@@ -119,7 +119,11 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select 'button', 19
         assert_select 'span.jstSpacer', 5
         assert_select 'button.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]:not([aria-haspopup])',
-                      'Strong', 'wiki-toolbar#apply'
+                      'Strong', 'wiki-toolbar#apply' do
+          assert_select 'svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--wiki-toolbar-strong"]'
+        end
+        assert_select 'button.jstb_ul svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--list"]'
+        assert_select 'button.jstb_pre svg', 0
         assert_select 'button.jstb_tl[data-wiki-toolbar-button-param=tl]'
         assert_select 'button.jstb_table[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
         assert_select 'button.jstb_precode[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'

@@ -637,6 +637,102 @@
       <path d="M13 8l2 0"/>
       <path d="M13 12l2 0"/>
     </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-bq">
+      <path d="M20 6l-11 0"/>
+      <path d="M20 12l-7 0"/>
+      <path d="M20 18l-11 0"/>
+      <path d="M4 8l4 4l-4 4"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-code">
+      <path d="M18 9a5 5 0 0 0 -5 -5h-2a5 5 0 0 0 -5 5v6a5 5 0 0 0 5 5h2a5 5 0 0 0 5 -5"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-del">
+      <path d="M5 12l14 0"/>
+      <path d="M16 6.5a4 2 0 0 0 -4 -1.5h-1a3.5 3.5 0 0 0 0 7h2a3.5 3.5 0 0 1 0 7h-1.5a4 2 0 0 1 -4 -1.5"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-em">
+      <path d="M11 5l6 0"/>
+      <path d="M7 19l6 0"/>
+      <path d="M14 5l-4 14"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-h1">
+      <path d="M19 18v-8l-2 2"/>
+      <path d="M4 6v12"/>
+      <path d="M12 6v12"/>
+      <path d="M11 18h2"/>
+      <path d="M3 18h2"/>
+      <path d="M4 12h8"/>
+      <path d="M3 6h2"/>
+      <path d="M11 6h2"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-h2">
+      <path d="M17 12a2 2 0 1 1 4 0c0 .591 -.417 1.318 -.816 1.858l-3.184 4.143l4 0"/>
+      <path d="M4 6v12"/>
+      <path d="M12 6v12"/>
+      <path d="M11 18h2"/>
+      <path d="M3 18h2"/>
+      <path d="M4 12h8"/>
+      <path d="M3 6h2"/>
+      <path d="M11 6h2"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-h3">
+      <path d="M19 14a2 2 0 1 0 -2 -2"/>
+      <path d="M17 16a2 2 0 1 0 2 -2"/>
+      <path d="M4 6v12"/>
+      <path d="M12 6v12"/>
+      <path d="M11 18h2"/>
+      <path d="M3 18h2"/>
+      <path d="M4 12h8"/>
+      <path d="M3 6h2"/>
+      <path d="M11 6h2"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-help">
+      <path d="M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0"/>
+      <path d="M12 17l0 .01"/>
+      <path d="M12 13.5a1.5 1.5 0 0 1 1 -1.5a2.6 2.6 0 1 0 -3 -4"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-ins">
+      <path d="M7 5v5a5 5 0 0 0 10 0v-5"/>
+      <path d="M5 19h14"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-link">
+      <path d="M15.536 17.586a2.123 2.123 0 0 0 -2.929 0a1.951 1.951 0 0 0 0 2.828c.809 .781 2.12 .781 2.929 0c.809 -.781 -.805 .778 0 0l1.46 -1.41l1.46 -1.419"/>
+      <path d="M15.54 17.582l1.46 1.42l1.46 1.41c.809 .78 -.805 -.779 0 0s2.12 .781 2.929 0a1.951 1.951 0 0 0 0 -2.828a2.123 2.123 0 0 0 -2.929 0"/>
+      <path d="M14 3v4a1 1 0 0 0 1 1h4"/>
+      <path d="M9.5 21h-2.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v6"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-ol">
+      <path d="M11 6h9"/>
+      <path d="M11 12h9"/>
+      <path d="M12 18h8"/>
+      <path d="M4 16a2 2 0 1 1 4 0c0 .591 -.5 1 -1 1.5l-3 2.5h4"/>
+      <path d="M6 10v-6l-2 2"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-strong">
+      <path d="M7 5h6a3.5 3.5 0 0 1 0 7h-6l0 -7"/>
+      <path d="M13 12h1a3.5 3.5 0 0 1 0 7h-7v-7"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-table">
+      <path d="M12.5 21h-7.5a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v7.5"/>
+      <path d="M3 10h18"/>
+      <path d="M10 3v18"/>
+      <path d="M16 19h6"/>
+      <path d="M19 16v6"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-tl">
+      <path d="M3.5 5.5l1.5 1.5l2.5 -2.5"/>
+      <path d="M3.5 11.5l1.5 1.5l2.5 -2.5"/>
+      <path d="M3.5 17.5l1.5 1.5l2.5 -2.5"/>
+      <path d="M11 6l9 0"/>
+      <path d="M11 12l9 0"/>
+      <path d="M11 18l9 0"/>
+    </symbol>
+    <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--wiki-toolbar-unbq">
+      <path d="M20 6l-7 0"/>
+      <path d="M20 12l-9 0"/>
+      <path d="M20 18l-7 0"/>
+      <path d="M8 8l-4 4l4 4"/>
+    </symbol>
     <symbol viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round" id="icon--workflows">
       <path d="M6 14v-6a3 3 0 1 1 6 0v8a3 3 0 0 0 6 0v-6"/>
       <path d="M16 5a2 2 0 0 1 2 -2a2 2 0 0 1 2 2v3a2 2 0 0 1 -2 2a2 2 0 0 1 -2 -2l0 -3"/>

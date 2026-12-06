@@ -39,7 +39,8 @@
     border-block-end: 1px solid transparent;
 }
 .jstElements {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
     vertical-align: bottom;
     padding-inline-start: 6px;
     padding-block-end: 2px;
@@ -53,18 +54,29 @@
 .wiki-preview p.empty-preview {color: var(--color-text-muted); font-style: italic; margin-block-start: 1em; text-align: center;}
 
 .jstElements button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     margin-inline-end: 2px;
-    inline-size : 24px;
+    inline-size: 24px;
     block-size: 24px;
-    padding: 4px;
+    padding: 3px;
     border-style: solid;
     border-width: 1px;
     border-color: var(--oc-gray-4);
-    background-color : var(--oc-gray-0);
-    background-position : 50% 50%;
+    background-color: var(--oc-gray-0);
+    background-position: 50% 50%;
     background-repeat: no-repeat;
-    cursor:pointer;
-    opacity:0.7;
+    color: var(--oc-gray-9);
+    cursor: pointer;
+    opacity: 0.7;
+}
+.jstElements button svg.icon-svg {
+    inline-size: 16px;
+    block-size: 16px;
+    stroke: var(--oc-black);
+    stroke-width: 2;
+    pointer-events: none;
 }
 .jstElements button:hover {
     border-color: var(--oc-gray-5);
@@ -140,45 +152,45 @@
     line-height: normal;
 }
 
-/* Buttons
+/* Buttons (kept for backward compatibility when buttons do not render an inline svg)
 -------------------------------------------------------- */
-.jstb_strong {
+.jstb_strong:not(:has(svg)) {
     background-image: url(/jstoolbar/bold.svg);
 }
-.jstb_em {
+.jstb_em:not(:has(svg)) {
     background-image: url(/jstoolbar/italic.svg);
 }
-.jstb_ins {
+.jstb_ins:not(:has(svg)) {
     background-image: url(/jstoolbar/underline.svg);
 }
-.jstb_del {
+.jstb_del:not(:has(svg)) {
     background-image: url(/jstoolbar/strikethrough.svg);
 }
-.jstb_code {
+.jstb_code:not(:has(svg)) {
     background-image: url(/jstoolbar/letter-c.svg);
 }
-.jstb_h1 {
+.jstb_h1:not(:has(svg)) {
     background-image: url(/jstoolbar/h1.svg);
 }
-.jstb_h2 {
+.jstb_h2:not(:has(svg)) {
     background-image: url(/jstoolbar/h2.svg);
 }
-.jstb_h3 {
+.jstb_h3:not(:has(svg)) {
     background-image: url(/jstoolbar/h3.svg);
 }
-.jstb_ul {
+.jstb_ul:not(:has(svg)) {
     background-image: url(/jstoolbar/list.svg);
 }
-.jstb_ol {
+.jstb_ol:not(:has(svg)) {
     background-image: url(/jstoolbar/list-numbers.svg);
 }
-.jstb_tl {
+.jstb_tl:not(:has(svg)) {
     background-image: url(/jstoolbar/list-check.svg);
 }
-.jstb_bq {
+.jstb_bq:not(:has(svg)) {
     background-image: url(/jstoolbar/indent-increase.svg);
 }
-.jstb_unbq {
+.jstb_unbq:not(:has(svg)) {
     background-image: url(/jstoolbar/indent-decrease.svg);
 }
 .jstb_pre::before {
@@ -187,18 +199,18 @@
     color: var(--oc-gray-9);
     font-weight: 700
 }
-.jstb_precode {
+.jstb_precode:not(:has(svg)) {
     background-image: url(/jstoolbar/code.svg);
 }
-.jstb_link {
+.jstb_link:not(:has(svg)) {
     background-image: url(/jstoolbar/wiki_link.svg);
 }
-.jstb_img {
+.jstb_img:not(:has(svg)) {
     background-image: url(/jstoolbar/image.svg);
 }
-.jstb_table {
+.jstb_table:not(:has(svg)) {
     background-image: url(/jstoolbar/table.svg);
 }
-.jstb_help {
+.jstb_help:not(:has(svg)) {
     background-image: url(/jstoolbar/help.svg);
 }
