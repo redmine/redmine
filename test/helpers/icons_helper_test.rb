@@ -302,4 +302,68 @@ class IconsHelperTest < Redmine::HelperTest
 
     assert_match expected, scm_change_icon('A', 'Added', icon_only: true)
   end
+
+  def test_sprite_icon_should_resolve_icon_alias
+    with_icon_aliases('my-alias' => 'list') do
+      expected = %r{<svg class="s18 icon-svg" aria-hidden="true"><use href="/assets/icons-\w+.svg#icon--list"></use></svg>$}
+      assert_match expected, sprite_icon('my-alias')
+    end
+  end
+
+  def test_sprite_icon_should_prefer_theme_override_for_alias_name
+    theme = Redmine::Themes::Theme.new('/tmp/test')
+    theme.stubs(:id).returns('test')
+    theme.stubs(:image_path).with('icons.svg').returns('themes/test/icons.svg')
+
+    asset = mock('asset')
+    asset.stubs(:digest).returns('123456')
+    asset.stubs(:content).returns('<symbol id="icon--my-alias"></symbol>')
+    asset.stubs(:digested_path).returns('themes/test/icons-123456.svg')
+
+    Rails.application.assets.load_path.stubs(:find).with('themes/test/icons.svg').returns(asset)
+    stubs(:current_theme).returns(theme)
+
+    with_icon_aliases('my-alias' => 'list') do
+      expected = %r{<svg class="s18 icon-svg" aria-hidden="true"><use href="/assets/themes/test/icons(-123456)?\.svg#icon--my-alias"></use></svg>$}
+      assert_match expected, sprite_icon('my-alias')
+    end
+  end
+
+  def test_sprite_icon_should_use_theme_override_for_alias_target
+    theme = Redmine::Themes::Theme.new('/tmp/test')
+    theme.stubs(:id).returns('test')
+    theme.stubs(:image_path).with('icons.svg').returns('themes/test/icons.svg')
+
+    asset = mock('asset')
+    asset.stubs(:digest).returns('123456')
+    asset.stubs(:content).returns('<symbol id="icon--list"></symbol>')
+    asset.stubs(:digested_path).returns('themes/test/icons-123456.svg')
+
+    Rails.application.assets.load_path.stubs(:find).with('themes/test/icons.svg').returns(asset)
+    stubs(:current_theme).returns(theme)
+
+    with_icon_aliases('my-alias' => 'list') do
+      expected = %r{<svg class="s18 icon-svg" aria-hidden="true"><use href="/assets/themes/test/icons(-123456)?\.svg#icon--list"></use></svg>$}
+      assert_match expected, sprite_icon('my-alias')
+    end
+  end
+
+  def test_sprite_icon_should_not_resolve_alias_for_custom_or_plugin_sprite
+    with_icon_aliases('my-alias' => 'list') do
+      assert_match %r{href="/assets/custom\.svg#icon--my-alias"}, sprite_icon('my-alias', sprite: 'custom')
+      assert_match %r{href="/assets/plugin_assets/my_plugin/icons\.svg#icon--my-alias"}, sprite_icon('my-alias', plugin: 'my_plugin')
+    end
+  end
+
+  private
+
+  def with_icon_aliases(aliases)
+    original = IconsHelper::ICON_ALIASES
+    IconsHelper.send(:remove_const, :ICON_ALIASES)
+    IconsHelper.const_set(:ICON_ALIASES, aliases.freeze)
+    yield
+  ensure
+    IconsHelper.send(:remove_const, :ICON_ALIASES)
+    IconsHelper.const_set(:ICON_ALIASES, original)
+  end
 end

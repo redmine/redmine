@@ -93,8 +93,17 @@ unless Rails.env.production?
     FileUtils.rm_rf(destination)
     FileUtils.mkdir_p(destination)
 
+    defined_names = icons_mapping.reject {|v| v['alias']}.to_set {|v| v['name']}
+
     icons_mapping.each do |v|
       name = v['name']
+      if (target = v['alias'])
+        unless defined_names.include?(target)
+          abort "Error: alias #{name} points to unknown icon #{target}"
+        end
+        next
+      end
+
       svg = v['svg']
       style = v['style'] || ICON_DEFAULT_STYLE
 

@@ -23,6 +23,11 @@ module IconsHelper
   DEFAULT_ICON_SIZE = "18"
   DEFAULT_SPRITE = "icons"
 
+  ICON_ALIASES =
+    YAML.load_file(Rails.root.join('config/icon_source.yml')).each_with_object({}) do |entry, map|
+      map[entry['name']] = entry['alias'] if entry['alias']
+    end.freeze
+
   # Content types covered by each icon. The same kind of file can be denoted by
   # several types, depending on whether the type was detected from the file
   # contents or taken from Redmine::MimeType, so list them all rather than
@@ -69,6 +74,7 @@ module IconsHelper
   end
 
   def sprite_icon(icon_name, label = nil, icon_only: false, size: DEFAULT_ICON_SIZE, style: :outline, css_class: nil, sprite: DEFAULT_SPRITE, plugin: nil, rtl: false)
+    icon_name = resolve_icon_name(icon_name, sprite: sprite, plugin: plugin)
     sprite = sprite_source(icon_name, sprite: sprite, plugin: plugin)
 
     svg_icon = svg_sprite_icon(icon_name, size: size, style: style, css_class: css_class, sprite: sprite, rtl: rtl)
@@ -182,5 +188,12 @@ module IconsHelper
   def theme_icon_set(sprite)
     @theme_icon_sets ||= {}
     @theme_icon_sets[sprite] ||= Set.new(current_theme&.icons(sprite))
+  end
+
+  def resolve_icon_name(icon_name, sprite:, plugin:)
+    return icon_name if plugin || sprite != DEFAULT_SPRITE
+    return icon_name if current_theme && theme_icon_set(sprite).include?(icon_name)
+
+    ICON_ALIASES.fetch(icon_name, icon_name)
   end
 end

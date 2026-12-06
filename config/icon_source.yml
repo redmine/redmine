@@ -20,6 +20,7 @@
 #   - name: destination icon name
 #     svg: source icon name from Github repository
 #     style: outline (default) or filled
+#     alias: existing icon name to reuse instead of duplicating the SVG in the sprite
 #
 # To see the appearance of all icons, visit /rails/info/svg_icons
 
