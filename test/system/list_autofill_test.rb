@@ -365,4 +365,79 @@ class ListAutofillSystemTest < ApplicationSystemTestCase
       end
     end
   end
+
+  def test_autofill_preserves_undo_and_redo_history
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('* item one', :enter, 'item two')
+      assert_equal "* item one\n* item two", textarea.value
+
+      10.times { textarea.send_keys([modifier_key, 'z']) }
+      assert_equal '', textarea.value
+
+      10.times { textarea.send_keys([modifier_key, :shift, 'z']) }
+      assert_equal "* item one\n* item two", textarea.value
+    end
+  end
+
+  def test_remove_list_marker_is_undoable
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('* item one', :enter, :enter)
+      assert_equal "* item one\n", textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal "* item one\n* ", textarea.value
+    end
+  end
+
+  def test_autofill_scrolls_caret_into_view
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      lines = (1..30).map { |i| "* item #{i}" }.join("\n")
+      page.execute_script(<<~JS, textarea, lines)
+        const el = arguments[0]
+        el.value = arguments[1]
+        el.focus()
+        el.setSelectionRange(el.value.length, el.value.length)
+        el.scrollTop = el.scrollHeight
+      JS
+
+      scroll_before = page.evaluate_script('arguments[0].scrollTop', textarea)
+      assert_operator scroll_before, :>, 0
+
+      textarea.send_keys(:enter)
+      assert_equal "#{lines}\n* ", textarea.value
+
+      scroll_after = page.evaluate_script('arguments[0].scrollTop', textarea)
+      assert_operator scroll_after, :>, scroll_before
+    end
+  end
+
+  def test_autofill_falls_back_when_exec_command_is_unavailable
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      page.execute_script('document.execCommand = undefined')
+
+      textarea = find('#issue_description')
+      textarea.send_keys('* item one', :enter)
+      assert_equal "* item one\n* ", textarea.value
+
+      textarea.send_keys(:enter)
+      assert_equal "* item one\n", textarea.value
+    end
+  end
+
+  private
+
+  def modifier_key
+    osx? ? :command : :control
+  end
 end

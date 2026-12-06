@@ -4,7 +4,9 @@
  * This code is released under the GNU General Public License.
  */
 
-function applyListAutofill(event, formatLine) {
+import { replaceRange } from 'wiki_formatting/text_edit'
+
+function applyListAutofill(event, formatLine, { signal } = {}) {
   const input = event.currentTarget
   const { selectionStart, value } = input
 
@@ -19,15 +21,17 @@ function applyListAutofill(event, formatLine) {
   switch (result.action) {
     case 'remove':
       event.preventDefault()
-      input.setRangeText('', lineStartPos, selectionStart, 'start')
+      replaceRange(input, '', lineStartPos, selectionStart)
       break
     case 'insert': {
-      event.preventDefault()
-      const insertText = '\n' + result.text
-      const newValue = value.slice(0, selectionStart) + insertText + value.slice(selectionStart)
-      const newCursor = selectionStart + insertText.length
-      input.value = newValue
-      input.setSelectionRange(newCursor, newCursor)
+      // Let the native line break run so the browser records it in the undo
+      // stack and scrolls the caret into view, then insert the list marker.
+      const onInput = (inputEvent) => {
+        if (inputEvent.inputType !== 'insertLineBreak') return
+        replaceRange(input, result.text)
+      }
+      input.addEventListener('input', onInput, { once: true, signal })
+      setTimeout(() => input.removeEventListener('input', onInput), 0)
       break
     }
   }
@@ -35,8 +39,8 @@ function applyListAutofill(event, formatLine) {
 
 export function enableListAutofill(field, formatLine, { signal } = {}) {
   field.addEventListener('beforeinput', (event) => {
-    if (event.inputType === 'insertLineBreak') {
-      applyListAutofill(event, formatLine)
+    if (!event.defaultPrevented && event.inputType === 'insertLineBreak') {
+      applyListAutofill(event, formatLine, { signal })
     }
   }, { signal })
 }

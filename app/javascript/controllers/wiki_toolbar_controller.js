@@ -36,10 +36,15 @@ export default class extends Controller {
     this.fieldAbortController = new AbortController()
     const { signal } = this.fieldAbortController
     const syntax = this.syntaxValue || this.formatValue
-    this.syntaxLoaded ??= import(`wiki_formatting/${syntax}`)
-      .catch((error) => console.error(`Wiki toolbar syntax not found for ${syntax}`, error))
-    this.syntaxLoaded.then((module) => {
-      if (!module || signal.aborted) return
+    this.syntaxLoaded ??= Promise.all([
+      import(`wiki_formatting/${syntax}`)
+        .catch((error) => console.error(`Wiki toolbar syntax not found for ${syntax}`, error)),
+      import('wiki_formatting/text_edit')
+    ])
+    this.syntaxLoaded.then(([module, textEdit]) => {
+      if (signal.aborted) return
+      this.textEdit = textEdit
+      if (!module) return
       this.syntax = module.default
       module.setup?.(this.field, { signal })
     })
@@ -411,9 +416,13 @@ export default class extends Controller {
   }
 
   replaceRange(text, start, end, caret, scrollPos) {
-    this.field.setRangeText(text, start, end)
+    if (this.textEdit) {
+      this.textEdit.replaceRange(this.field, text, start, end)
+    } else {
+      this.field.setRangeText(text, start, end, 'end')
+      this.field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
     this.field.setSelectionRange(caret, caret)
     this.field.scrollTop = scrollPos
-    this.field.dispatchEvent(new Event('input', { bubbles: true }))
   }
 }

@@ -4,6 +4,8 @@
  * This code is released under the GNU General Public License.
  */
 
+import { replaceRange } from 'wiki_formatting/text_edit'
+
 function indentLine(line, spaces) {
   return ' '.repeat(spaces) + line
 }
@@ -33,12 +35,15 @@ function indentSelection(event, spaces = 2) {
     : lines.map(line => indentLine(line, spaces))
 
   const newText = newLines.join('\n')
+  if (newText === selectedText) return
 
-  input.setRangeText(newText, start, endPos, 'preserve')
+  const scrollPos = input.scrollTop
+  replaceRange(input, newText, start, endPos)
   input.setSelectionRange(
     Math.max(start, selectionStart + newLines[0].length - lines[0].length),
     selectionEnd + newText.length - selectedText.length
   )
+  input.scrollTop = scrollPos
 }
 
 export function enableSelectionIndent(field, { signal, spaces = 2 } = {}) {

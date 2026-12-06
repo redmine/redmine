@@ -150,13 +150,34 @@ class TablePasteSystemTest < ApplicationSystemTestCase
     end
   end
 
+  def test_paste_html_table_preserves_undo
+    with_settings text_formatting: 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('before ')
+      dispatch_paste(textarea, html: HTML_TABLE, reset: false)
+      assert_includes textarea.value, 'before | Item | Notes |'
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'before ', textarea.value
+    end
+  end
+
   private
 
-  def dispatch_paste(field, html:)
-    page.evaluate_script(<<~JS, field, html)
-      ((element, htmlText) => {
-        element.value = ''
-        element.setSelectionRange(0, 0)
+  def modifier_key
+    osx? ? :command : :control
+  end
+
+  def dispatch_paste(field, html:, reset: true)
+    page.evaluate_script(<<~JS, field, html, reset)
+      ((element, htmlText, shouldReset) => {
+        if (shouldReset) {
+          element.value = ''
+          element.setSelectionRange(0, 0)
+        }
 
         const clipboardData = {
           getData(type) {
@@ -169,7 +190,7 @@ class TablePasteSystemTest < ApplicationSystemTestCase
         element.dispatchEvent(event)
 
         return element.value
-      })(arguments[0], arguments[1])
+      })(arguments[0], arguments[1], arguments[2])
     JS
   end
 end

@@ -450,7 +450,55 @@ class WikiToolbarTest < ApplicationSystemTestCase
     assert_equal '[custom:custom_md]**hello**[/custom]', find('#custom_md_field').value
   end
 
+  def test_toolbar_button_preserves_undo_and_redo
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('hello')
+      select_text('issue_description', 0, 5)
+      find('button.jstb_strong').click
+      assert_equal '**hello**', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal '', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal '**hello**', textarea.value
+    end
+  end
+
+  def test_keyboard_shortcut_preserves_undo_and_redo
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('hello')
+      select_text('issue_description', 0, 5)
+      textarea.send_keys([modifier_key, 'i'])
+      assert_equal '*hello*', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal '*hello*', textarea.value
+    end
+  end
+
   private
+
+  def modifier_key
+    osx? ? :command : :control
+  end
 
   def select_text(id, start, finish)
     page.execute_script("document.getElementById('#{id}').setSelectionRange(#{start}, #{finish})")

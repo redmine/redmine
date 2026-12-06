@@ -4,6 +4,8 @@
  * This code is released under the GNU General Public License.
  */
 
+import { replaceRange } from 'wiki_formatting/text_edit'
+
 function htmlFromClipboard(event) {
   const clipboardData = event.clipboardData
   if (!clipboardData) return null
@@ -65,13 +67,7 @@ function buildTableData(table) {
 
 function insertTextAtCursor(input, text) {
   const { selectionStart, selectionEnd } = input
-  const replacement = `${text}\n\n`
-
-  input.setRangeText(replacement, selectionStart, selectionEnd, 'end')
-  const newCursorPos = selectionStart + replacement.length
-  input.setSelectionRange(newCursorPos, newCursorPos)
-
-  input.dispatchEvent(new Event('input', { bubbles: true }))
+  replaceRange(input, `${text}\n\n`, selectionStart, selectionEnd)
 }
 
 function handleTablePaste(event, formatTable) {
