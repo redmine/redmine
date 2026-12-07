@@ -1202,8 +1202,7 @@ ul.projects div.description ul li {list-style-type:initial;}
   font-family: var(--fonts-main);
   font-weight: bold;
   font-size: 1rem;
-  margin-block: 0 10px;
-  margin-inline: 0;
+  margin: 0;
   /* @ToDo: Remove below lines when legacy icon styles are removed */
   background-image: none;
   padding-inline-start: 0;
@@ -1214,7 +1213,6 @@ ul.projects div.description ul li {list-style-type:initial;}
 }
 #projects-index ul.projects div.root .icon-bookmarked-project svg, #projects-index ul.projects div.root .my-project svg {
   stroke-width: 2;
-  margin-block-end: 10px;
 }
 #projects-index ul.projects div.description {
   padding-block-start: 0.5em;
