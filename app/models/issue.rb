@@ -62,6 +62,7 @@ class Issue < ApplicationRecord
   acts_as_mentionable :attributes => ['description']
   acts_as_webhookable
   include Issue::Webhookable
+  include Issue::AutoWatchable
 
   DONE_RATIO_OPTIONS = %w(issue_field issue_status)
 
@@ -2122,27 +2123,6 @@ class Issue < ApplicationRecord
         end
       end
     end
-  end
-
-  def add_auto_watcher
-    if author.is_a?(User) &&
-        author.pref.auto_watch_on?('issue_created') &&
-        auto_watcher?(author)
-      self.set_watcher(author, true)
-    end
-
-    if assigned_to.is_a?(User) &&
-        assigned_to.pref.auto_watch_on?('issue_assigned_to_me') &&
-        auto_watcher?(assigned_to)
-      self.set_watcher(assigned_to, true)
-    end
-  end
-
-  def auto_watcher?(user)
-    user.active? &&
-      user.allowed_to?(:add_issue_watchers, project) &&
-      valid_watcher?(user) &&
-      !watched_by?(user)
   end
 
   def send_notification
