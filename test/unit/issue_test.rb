@@ -847,6 +847,37 @@ class IssueTest < ActiveSupport::TestCase
     assert_not_equal [], issue.errors[:tracker_id]
   end
 
+  def test_safe_attributes_with_unallowed_tracker_should_add_an_error
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    issue = Issue.new(:project => project, :author_id => 2, :subject => 'Unallowed tracker')
+    issue.send :safe_attributes=, {'tracker_id' => '2'}, User.find(2)
+    assert !issue.save
+    assert_equal ['is not included in the list'], issue.errors[:tracker_id]
+  end
+
+  def test_safe_attributes_without_tracker_should_use_the_first_allowed_tracker
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(1))
+
+    issue = Issue.new(:project => project, :author_id => 2, :subject => 'No tracker')
+    issue.send :safe_attributes=, {'priority_id' => '5'}, User.find(2)
+    assert_equal 2, issue.tracker_id
+    assert issue.save
+  end
+
+  def test_safe_attributes_with_allowed_tracker_after_unallowed_tracker_should_save
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    issue = Issue.new(:project => project, :author_id => 2, :subject => 'Second try')
+    issue.send :safe_attributes=, {'tracker_id' => '2'}, User.find(2)
+    issue.send :safe_attributes=, {'tracker_id' => '3'}, User.find(2)
+    assert issue.save
+    assert_equal 3, issue.tracker_id
+  end
+
   def test_category_based_assignment
     issue = Issue.create(:project_id => 1, :tracker_id => 1, :author_id => 3,
                          :status_id => 1, :priority => IssuePriority.first,

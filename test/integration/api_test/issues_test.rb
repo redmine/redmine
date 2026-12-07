@@ -916,6 +916,51 @@ class Redmine::ApiTest::IssuesTest < Redmine::ApiTest::Base
     assert json['errors'].include?("Subject cannot be blank")
   end
 
+  test "POST /issues.json with a tracker_id that is disabled in the project should respond with 422" do
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    assert_no_difference('Issue.count') do
+      post(
+        '/issues.json',
+        :params => {:issue => {:project_id => 1, :subject => 'API', :tracker_id => 2}},
+        :headers => credentials('jsmith'))
+    end
+    assert_response :unprocessable_content
+    json = ActiveSupport::JSON.decode(response.body)
+    assert_include 'Tracker is not included in the list', json['errors']
+  end
+
+  test "POST /issues.json with a tracker_id that the role cannot add should respond with 422" do
+    role = Role.find(1)
+    role.set_permission_trackers :add_issues, [3]
+    role.save!
+
+    assert_no_difference('Issue.count') do
+      post(
+        '/issues.json',
+        :params => {:issue => {:project_id => 1, :subject => 'API', :tracker_id => 1}},
+        :headers => credentials('jsmith'))
+    end
+    assert_response :unprocessable_content
+    json = ActiveSupport::JSON.decode(response.body)
+    assert_include 'Tracker is not included in the list', json['errors']
+  end
+
+  test "PUT /issues/:id.json with a tracker_id that is disabled in the project should respond with 422" do
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    put(
+      '/issues/1.json',
+      :params => {:issue => {:tracker_id => 2}},
+      :headers => credentials('jsmith'))
+    assert_response :unprocessable_content
+    json = ActiveSupport::JSON.decode(response.body)
+    assert_include 'Tracker is not included in the list', json['errors']
+    assert_equal 1, Issue.find(1).tracker_id
+  end
+
   test "POST /issues.json with invalid project_id should respond with 422" do
     post(
       '/issues.json',
@@ -1152,13 +1197,15 @@ class Redmine::ApiTest::IssuesTest < Redmine::ApiTest::Base
     assert_equal 'A new note', Journal.last.notes
   end
 
-  test "PUT /issues/:id.json authenticated via OAuth should not change the tracker without add_issues scope" do
+  test "PUT /issues/:id.json authenticated via OAuth should reject a tracker change without add_issues scope" do
     put(
       '/issues/1.json',
       :params => {:issue => {:tracker_id => 2}},
       :headers => oauth_credentials('jsmith', 'view_issues edit_issues'))
 
-    assert_response :no_content
+    assert_response :unprocessable_content
+    json = ActiveSupport::JSON.decode(response.body)
+    assert_include 'Tracker is not included in the list', json['errors']
     assert_equal 1, Issue.find(1).tracker_id
   end
 
