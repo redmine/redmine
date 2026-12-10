@@ -557,32 +557,54 @@ function setPredecessorFieldsVisibility() {
   }
 }
 
+// Opens the element in a modal dialog. The title defaults to the text of the
+// h3.title element inside it.
 function showModal(id, width, title) {
-  var el = $('#'+id).first();
-  if (el.length === 0 || el.is(':visible')) {return;}
-  if (!title) title = el.find('h3.title').text();
-  // moves existing modals behind the transparent background
-  $(".modal").css('zIndex',99);
-  el.dialog({
-    width: width,
-    modal: true,
-    resizable: false,
-    dialogClass: 'modal',
-    title: title
-  }).on('dialogclose', function(){
-    $(".modal").css('zIndex',101);
-  });
-  el.find("input[type=text], input[type=submit]").first().focus();
+  const element = document.getElementById(id);
+  if (!element) return;
+
+  const parent = element.parentElement;
+  const dialog = parent.matches('dialog.modal') ? parent : createModalDialog(element);
+  if (dialog.open) return;
+
+  dialog.querySelector('.modal-title').textContent = title || element.querySelector('h3.title')?.textContent || '';
+  dialog.style.inlineSize = typeof width === 'number' ? `${width}px` : (width || '');
+  element.style.display = 'block';
+  dialog.showModal();
+  element.querySelector('input[type=text], input[type=submit]')?.focus();
 }
 
+function createModalDialog(element) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'modal';
+  dialog.setAttribute('aria-labelledby', `${element.id}-modal-title`);
+
+  const header = document.createElement('div');
+  header.className = 'modal-header';
+  const title = document.createElement('span');
+  title.className = 'modal-title';
+  title.id = `${element.id}-modal-title`;
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'modal-close';
+  close.setAttribute('aria-label', 'Close');
+  close.append(createSVGIcon('close'));
+  close.addEventListener('click', () => dialog.close());
+  header.append(title, close);
+
+  element.classList.add('modal-content');
+  dialog.append(header, element);
+  document.body.append(dialog);
+  return dialog;
+}
+
+// Closes the modal dialog that contains el (an element, a jQuery object or a
+// selector), or the one of #ajax-modal
 function hideModal(el) {
-  var modal;
-  if (el) {
-    modal = $(el).parents('.ui-dialog-content');
-  } else {
-    modal = $('#ajax-modal');
-  }
-  modal.dialog("close");
+  let element = el || document.getElementById('ajax-modal');
+  if (typeof element === 'string') element = document.querySelector(element);
+  if (element?.jquery) element = element[0];
+  element?.closest('dialog.modal')?.close();
 }
 
 function collapseScmEntry(id) {

@@ -32,4 +32,16 @@ class TooltipTest < ApplicationSystemTestCase
     assert_no_selector '#hover-tooltip'
     assert_selector '#content .contextual span.icon-actions[title="Actions"]:not([aria-describedby])', count: 2
   end
+
+  def test_tooltip_should_be_shown_above_modal_dialog
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues/new'
+
+    find('a.icon-help[onclick*="trackers_description"]').click
+    within 'dialog.modal[open]' do
+      find('#trackers_description dt a', match: :first).hover
+    end
+    # A tooltip outside the top layer would be hidden behind the modal dialog
+    assert_selector '#hover-tooltip:popover-open', text: 'Select tracker'
+  end
 end

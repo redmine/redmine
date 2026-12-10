@@ -9,6 +9,8 @@ import { Controller } from "@hotwired/stimulus"
 // Shows the title of the hovered or focused element as a tooltip above it,
 // instead of the native one. Elements with the no-tooltip class keep the
 // native tooltip. The title attribute is removed while the tooltip is shown.
+// The tooltip is a popover in the top layer, so that it is also shown above
+// modal dialogs.
 const SHOW_DELAY = 400
 const GAP = 5
 const TOOLTIP_ID = "hover-tooltip"
@@ -19,8 +21,9 @@ export default class extends Controller {
     this.tooltip.id = TOOLTIP_ID
     this.tooltip.className = "hover-tooltip"
     this.tooltip.setAttribute("role", "tooltip")
-    this.tooltip.hidden = true
+    this.tooltip.popover = "manual"
     this.element.appendChild(this.tooltip)
+    this.hide = this.hide.bind(this)
     this.observer = new MutationObserver(() => {
       if (!this.current?.element.isConnected) this.hide()
     })
@@ -60,7 +63,8 @@ export default class extends Controller {
 
     const { element, title, describedBy } = this.current
     this.current = null
-    this.tooltip.hidden = true
+    document.removeEventListener("scroll", this.hide, { capture: true })
+    if (this.tooltip.matches(":popover-open")) this.tooltip.hidePopover()
     if (!element.hasAttribute("title")) element.setAttribute("title", title)
     if (describedBy) {
       element.setAttribute("aria-describedby", describedBy)
@@ -72,7 +76,10 @@ export default class extends Controller {
   open() {
     const { element, title, describedBy } = this.current
     this.tooltip.textContent = title
-    this.tooltip.hidden = false
+    this.tooltip.showPopover()
+    // The tooltip does not follow the element when the page or a container
+    // is scrolled
+    document.addEventListener("scroll", this.hide, { capture: true, passive: true })
     element.setAttribute("aria-describedby", [describedBy, TOOLTIP_ID].filter(Boolean).join(" "))
     this.position(element)
   }
@@ -89,7 +96,7 @@ export default class extends Controller {
     const maxLeft = document.documentElement.clientWidth - width
     const left = Math.max(0, Math.min(target.left + (target.width - width) / 2, maxLeft))
     const top = target.top - height - GAP >= 0 ? target.top - height - GAP : target.bottom + GAP
-    this.tooltip.style.left = `${left + window.scrollX}px`
-    this.tooltip.style.top = `${top + window.scrollY}px`
+    this.tooltip.style.left = `${left}px`
+    this.tooltip.style.top = `${top}px`
   }
 }

@@ -398,10 +398,48 @@ body.has-main-menu #header {
 #login-form a.lost_password {float:inline-end; font-weight:normal;}
 #login-form h3 {text-align: center;}
 
-div.modal { border-radius:5px; background:var(--oc-white); z-index:50; padding:4px;}
-div.modal h3.title {display:none;}
-div.modal p.buttons {margin-block-end: 0;}
-div.modal .box p {margin-block: 0.3em; margin-inline: 0;}
+.modal { border-radius:5px; background:var(--oc-white); z-index:50; padding:4px;}
+.modal h3.title {display:none;}
+.modal p.buttons {margin-block-end: 0;}
+.modal .box p {margin-block: 0.3em; margin-inline: 0;}
+dialog.modal {
+  border: 1px solid var(--oc-gray-4);
+  color: inherit;
+}
+dialog.modal::backdrop {
+  background: var(--oc-black);
+  opacity: 70%;
+}
+dialog.modal .modal-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding-block: 0.4em;
+  padding-inline: 1em;
+  border: 1px solid var(--oc-gray-3);
+  border-radius: 3px;
+  background: var(--oc-gray-2);
+  font-weight: bold;
+}
+dialog.modal .modal-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+dialog.modal .modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  border: 1px solid var(--oc-gray-4);
+  border-radius: 3px;
+  background: var(--oc-gray-1);
+  cursor: pointer;
+}
+dialog.modal .modal-content {padding-block: 0.5em; padding-inline: 1em;}
 
 .clear:after{ content: "."; display: block; block-size: 0; clear: both; visibility: hidden; }
 
@@ -2261,8 +2299,10 @@ div.wiki .task-list input.task-list-item-checkbox {
 
 /***** Tooltips *****/
 .hover-tooltip {
-  position: absolute;
-  z-index: 9999;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  overflow: visible;
   max-inline-size: 300px;
   padding: 8px;
   background: var(--oc-black);
@@ -2671,10 +2711,6 @@ div.news .reaction {
 .ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active {
   border-color: var(--oc-blue-7);
   background: var(--oc-blue-7);
-}
-.ui-widget-overlay {
-    background: var(--oc-black);
-    opacity: 70%;
 }
 
 /* Custom tribute styles */

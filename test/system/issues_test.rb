@@ -843,4 +843,21 @@ class IssuesSystemTest < ApplicationSystemTestCase
       assert page.has_content?('Previewing custom field text')
     end
   end
+
+  def test_csv_export_options_dialog
+    log_user('jsmith', 'jsmith')
+    visit '/projects/ecookbook/issues'
+
+    click_on 'CSV'
+    within 'dialog.modal[open]' do
+      assert_selector '.modal-title', text: 'CSV export options'
+      click_on 'Cancel'
+    end
+    assert_no_selector 'dialog.modal[open]'
+
+    click_on 'CSV'
+    assert_selector 'dialog.modal[open]'
+    send_keys :escape
+    assert_no_selector 'dialog.modal[open]'
+  end
 end
