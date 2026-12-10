@@ -1788,12 +1788,6 @@ table.cal div.tooltip:hover span.tip {
   inset-block-start: 25px;
 }
 
-img.ui-datepicker-trigger {
-  cursor: pointer;
-  vertical-align: middle;
-  margin-inline-start: 4px;
-}
-
 /***** Documents *****/
 
 #document-list .document-group {

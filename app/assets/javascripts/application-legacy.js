@@ -268,8 +268,8 @@ function buildFilterRow(field, operator, values) {
       ' <span style="display:none;"><input type="date" name="v['+field+'][]" id="values_'+fieldId+'_2" size="10" class="value date_value" /></span>' +
       ' <span style="display:none;"><input type="text" name="v['+field+'][]" id="values_'+fieldId+'" size="3" class="value" /> '+labelDayPlural+'</span>'
     );
-    $('#values_'+fieldId+'_1').val(values[0]).datepickerFallback(datepickerOptions);
-    $('#values_'+fieldId+'_2').val(values[1]).datepickerFallback(datepickerOptions);
+    $('#values_'+fieldId+'_1').val(values[0]);
+    $('#values_'+fieldId+'_2').val(values[1]);
     $('#values_'+fieldId).val(values[0]);
     break;
   case "string":
@@ -951,29 +951,6 @@ $(document).ready(function(){
   });
 });
 
-function beforeShowDatePicker(input, inst) {
-  var default_date = null;
-  switch ($(input).attr("id")) {
-    case "issue_start_date" :
-      if ($("#issue_due_date").length > 0) {
-        default_date = $("#issue_due_date").val();
-      }
-      break;
-    case "issue_due_date" :
-      if ($("#issue_start_date").length > 0) {
-        var start_date = $("#issue_start_date").val();
-        if (start_date != "") {
-          start_date = new Date(Date.parse(start_date));
-          if (start_date > new Date()) {
-            default_date = $("#issue_start_date").val();
-          }
-        }
-      }
-      break;
-  }
-  $(input).datepickerFallback("option", "defaultDate", default_date);
-}
-
 // Workaround for a performance regression in jQuery UI 1.12+ that makes
 // sortable initialization quadratic in the number of items
 // (https://github.com/jquery/jquery-ui/issues/2062). In Redmine, this can
@@ -1181,32 +1158,6 @@ function toggleNewObjectDropdown() {
     dropdown.addClass('visible');
   }
 }
-
-(function ( $ ) {
-
-  // detect if native date input is supported
-  var nativeDateInputSupported = true;
-
-  var input = document.createElement('input');
-  input.setAttribute('type','date');
-  if (input.type === 'text') {
-    nativeDateInputSupported = false;
-  }
-
-  var notADateValue = 'not-a-date';
-  input.setAttribute('value', notADateValue);
-  if (input.value === notADateValue) {
-    nativeDateInputSupported = false;
-  }
-
-  $.fn.datepickerFallback = function( options ) {
-    if (nativeDateInputSupported) {
-      return this;
-    } else {
-      return this.datepicker( options );
-    }
-  };
-}( jQuery ));
 
 $(document).ready(function(){
   $('#content').on('change', 'input[data-disables], input[data-enables], input[data-shows]', toggleDisabledOnChange);

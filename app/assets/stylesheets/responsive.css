@@ -701,7 +701,7 @@
     max-inline-size: 100%;
   }
 
-  .tabular input[type="checkbox"], .tabular input.date {
+  .tabular input[type="checkbox"], .tabular input[type="date"] {
     inline-size: auto;
     max-inline-size: 95%;
   }

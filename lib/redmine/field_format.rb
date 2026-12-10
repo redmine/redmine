@@ -580,13 +580,11 @@ module Redmine
       end
 
       def edit_tag(view, tag_id, tag_name, custom_value, options={})
-        view.date_field_tag(tag_name, custom_value.value, options.merge(:id => tag_id, :size => 10)) +
-          view.calendar_for(tag_id)
+        view.date_field_tag(tag_name, custom_value.value, options.merge(:id => tag_id, :size => 10))
       end
 
       def bulk_edit_tag(view, tag_id, tag_name, custom_field, objects, value, options={})
         view.date_field_tag(tag_name, value, options.merge(:id => tag_id, :size => 10)) +
-          view.calendar_for(tag_id) +
           bulk_clear_tag(view, tag_id, tag_name, custom_field, value)
       end
 

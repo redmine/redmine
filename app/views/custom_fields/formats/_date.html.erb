@@ -20,7 +20,6 @@
                      :size => 10,
                      :disabled => default_value_mode != 'fixed_date',
                      :data => {:custom_field_default_value_target => 'fixedDateInput'}) %>
-    <%= calendar_for('custom_field_default_value') %>
   </p>
   <p class="indent" data-custom-field-default-value-target="dateOffset" <%= 'hidden' if default_value_mode != 'date_offset' %>>
     <%= f.text_field(:default_value,

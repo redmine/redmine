@@ -2554,6 +2554,15 @@ class ApplicationHelperTest < Redmine::HelperTest
     assert_equal '', result
   end
 
+  def test_calendar_for_should_be_deprecated_and_render_nothing
+    assert_deprecated(/calendar_for is deprecated/, Rails.application.deprecators[:redmine]) do
+      assert_nil calendar_for('issue_start_date')
+    end
+    assert_deprecated(/include_calendar_headers_tags is deprecated/, Rails.application.deprecators[:redmine]) do
+      assert_nil include_calendar_headers_tags
+    end
+  end
+
   private
 
   def wiki_links_with_special_characters
