@@ -2707,12 +2707,6 @@ div.news .reaction {
   margin-block-start: 2px;
 }
 
-/* Custom JQuery styles */
-.ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active {
-  border-color: var(--oc-blue-7);
-  background: var(--oc-blue-7);
-}
-
 /* Custom tribute styles */
 .tribute-container ul {
   background-color: var(--oc-white);
