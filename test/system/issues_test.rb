@@ -630,6 +630,29 @@ class IssuesSystemTest < ApplicationSystemTestCase
     end
   end
 
+  def test_collapse_and_expand_all_issue_groups
+    log_user('admin', 'admin')
+    visit '/projects/ecookbook/issues?set_filter=1&group_by=tracker'
+    assert page.has_css?('tr.group', minimum: 2)
+
+    group = first('tr.group')
+    group.hover
+    group.find('a.toggle-all').click
+    assert page.has_no_css?('tr.issue')
+    assert page.has_no_css?('tr.group .expander.icon-expanded')
+    all('tr.group .expander use', visible: :all).each do |icon|
+      assert icon[:href].end_with?('#icon--angle-right')
+    end
+
+    group.hover
+    group.find('a.toggle-all').click
+    assert page.has_css?('tr.issue')
+    assert page.has_no_css?('tr.group .expander.icon-collapsed')
+    all('tr.group .expander use', visible: :all).each do |icon|
+      assert icon[:href].end_with?('#icon--angle-down')
+    end
+  end
+
   def test_update_journal_notes_with_preview
     log_user('admin', 'admin')
 

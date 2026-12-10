@@ -43,6 +43,12 @@ function toggleRowGroup(el) {
   }
 }
 
+function setExpanded(expander, expanded) {
+  expander.classList.toggle('icon-expanded', expanded);
+  expander.classList.toggle('icon-collapsed', !expanded);
+  toggleExpandCollapseIcon(expander);
+}
+
 function toggleExpandCollapseIcon(el) {
   const svg = el.getElementsByTagName('svg').item(0)
 
@@ -81,9 +87,7 @@ function collapseAllRowGroups(el) {
   tbody.children('tr').each(function(index) {
     if ($(this).hasClass('group')) {
       $(this).removeClass('open');
-      var expander = $(this).find('.expander');
-      expander.switchClass('icon-expanded', 'icon-collapsed');
-      toggleExpandCollapseIcon(expander[0]);
+      setExpanded(this.querySelector('.expander'), false);
     } else {
       $(this).hide();
     }
@@ -95,9 +99,7 @@ function expandAllRowGroups(el) {
   tbody.children('tr').each(function(index) {
     if ($(this).hasClass('group')) {
       $(this).addClass('open');
-      var expander = $(this).find('.expander');
-      expander.switchClass('icon-collapsed', 'icon-expanded');
-      toggleExpandCollapseIcon(expander[0]);
+      setExpanded(this.querySelector('.expander'), true);
     } else {
       $(this).show();
     }
@@ -610,18 +612,16 @@ function scmEntryClick(id, url) {
 
     if (el.hasClass('open')) {
         collapseScmEntry(id);
-        el.find('.expander').switchClass('icon-expanded', 'icon-collapsed');
+        setExpanded(expander[0], false);
         el.addClass('collapsed');
         updateSVGIcon(folder[0], 'folder')
-        toggleExpandCollapseIcon(expander[0]);
 
         return false;
     } else if (el.hasClass('loaded')) {
         expandScmEntry(id);
-        el.find('.expander').switchClass('icon-collapsed', 'icon-expanded');
+        setExpanded(expander[0], true);
         el.removeClass('collapsed');
         updateSVGIcon(folder[0], 'folder-open')
-        toggleExpandCollapseIcon(expander[0]);
 
         return false;
     }
@@ -634,9 +634,8 @@ function scmEntryClick(id, url) {
       success: function(data) {
         el.after(data);
         el.addClass('open').addClass('loaded').removeClass('loading');
-        el.find('.expander').switchClass('icon-collapsed', 'icon-expanded');
+        setExpanded(expander[0], true);
         updateSVGIcon(folder[0], 'folder-open')
-        toggleExpandCollapseIcon(expander[0]);
       }
     });
     return true;
