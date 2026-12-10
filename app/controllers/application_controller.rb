@@ -604,9 +604,9 @@ class ApplicationController < ActionController::Base
   private :export_allowed?
   helper_method :export_allowed?
 
-  # Redirects to the request referer if it is a valid back URL, redirects to args or call block otherwise.
+  # Redirects to the request referer if present, redirects to args or call block otherwise.
   def redirect_to_referer_or(*args, &block)
-    if referer = validate_back_url(request.headers["Referer"].to_s)
+    if referer = request.headers["Referer"]
       redirect_to referer
     else
       if args.any?
