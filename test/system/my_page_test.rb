@@ -81,6 +81,25 @@ class MyPageTest < ApplicationSystemTestCase
     assert_equal({:query_id => query.id.to_s}, preferences.my_page_settings['issuequery'])
   end
 
+  def test_move_block_to_another_list
+    preferences = User.find(2).pref
+    preferences.my_page_layout = {'top' => ['issuesassignedtome'], 'left' => ['news']}
+    preferences.save!
+
+    log_user('jsmith', 'jsmith')
+    visit '/my/page'
+    handle = find('#block-issuesassignedtome .sort-handle')
+    news = find('#block-news').native
+    bottom_of_news = (news.size.height / 2) - 5
+    page.driver.browser.action.click_and_hold(handle.native).move_to(news, 0, bottom_of_news).release.perform
+
+    assert page.has_css?('#list-left > #block-news + #block-issuesassignedtome')
+    expected = {'top' => [], 'left' => ['news', 'issuesassignedtome']}
+    Timeout.timeout(Capybara.default_max_wait_time) do
+      sleep 0.1 until preferences.reload.my_page_layout == expected
+    end
+  end
+
   def test_remove_block
     preferences = User.find(2).pref
     preferences.my_page_layout = {'top' => ['issuesassignedtome']}

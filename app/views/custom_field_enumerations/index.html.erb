@@ -3,7 +3,7 @@
 <% if @custom_field.enumerations.any? %>
 <%= form_tag custom_field_enumerations_path(@custom_field), :method => 'put' do %>
 <div class="box">
-  <ul id="custom_field_enumerations" class="flat">
+  <ul id="custom_field_enumerations" class="flat" data-controller="sortable">
   <% @custom_field.enumerations.each_with_index do |value, position| %>
     <li>
       <%= tag.span(sprite_icon('reorder', ''), :class => 'icon-only icon-sort-handle sort-handle', :title => l(:button_move)) %>
@@ -34,14 +34,9 @@
 <% end %>
 
 <%= javascript_tag do %>
-$(function() {
-  $("#custom_field_enumerations").sortable({
-    handle: ".sort-handle",
-    update: function(event, ui) {
-      $("#custom_field_enumerations li").each(function(){
-        $(this).find("input.position").val($(this).index()+1);
-      });
-    }
+document.getElementById('custom_field_enumerations')?.addEventListener('sortable:update', (event) => {
+  event.currentTarget.querySelectorAll(':scope > li').forEach((item, index) => {
+    item.querySelector('input.position').value = index + 1;
   });
 });
 <% end %>

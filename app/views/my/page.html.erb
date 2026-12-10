@@ -10,7 +10,7 @@
 
 <div id="my-page" class="splitcontent">
 <% @groups.each do |group| %>
-  <div id="list-<%= group %>" class="block-receiver splitcontent<%= group %>">
+  <div id="list-<%= group %>" class="block-receiver splitcontent<%= group %>" data-controller="sortable" data-sortable-group-value="my-page">
     <%= render_blocks(@blocks[group], @user) %>
   </div>
 <% end %>
@@ -20,27 +20,20 @@
 <%= context_menu %>
 
 <%= javascript_tag do %>
-$(document).ready(function(){
-  $('#block-select').val('');
-  $('.block-receiver').sortable({
-    connectWith: '.block-receiver',
-    tolerance: 'pointer',
-    handle: '.sort-handle',
-    start: function(event, ui){$(this).parent().addClass('dragging');},
-    stop: function(event, ui){$(this).parent().removeClass('dragging');},
-    update: function(event, ui){
-      // trigger the call on the list that receives the block only
-      if ($(this).find(ui.item).length > 0) {
-        $.ajax({
-          url: "<%= escape_javascript url_for(:action => "order_blocks") %>",
-          type: 'post',
-          data: {
-            'group': $(this).attr('id').replace(/^list-/, ''),
-            'blocks': $.map($(this).children(), function(el){return $(el).attr('id').replace(/^block-/, '');})
-          }
-        });
-      }
-    }
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('block-select').value = '';
+});
+document.getElementById('my-page').addEventListener('sortable:update', (event) => {
+  const list = event.target;
+  const body = new URLSearchParams({group: list.id.replace(/^list-/, '')});
+  for (const block of list.children) {
+    body.append('blocks[]', block.id.replace(/^block-/, ''));
+  }
+  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content;
+  fetch('<%= escape_javascript url_for(:action => "order_blocks") %>', {
+    method: 'POST',
+    headers: csrfToken ? {'X-CSRF-Token': csrfToken} : {},
+    body: body
   });
 });
 <% end %>

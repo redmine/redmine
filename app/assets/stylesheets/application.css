@@ -1258,7 +1258,7 @@ select.expandable {vertical-align:top;}
 
 textarea#custom_field_possible_values {inline-size: 95%; resize: vertical;}
 textarea#custom_field_default_value {inline-size: 95%; resize: vertical;}
-.sort-handle { cursor: move; }
+.sort-handle { cursor: move; touch-action: none; }
 
 input#content_comments {inline-size: 99%}
 
@@ -2125,7 +2125,7 @@ div.wiki .task-list input.task-list-item-checkbox {
   padding-block: 15px 0;
   padding-inline: 0;
 }
-.dragging .block-receiver {
+.sortable-dragging .block-receiver {
   border:1px dashed var(--oc-gray-6);
   margin-block-end: 20px;
 }
@@ -2366,7 +2366,15 @@ span.icon-checked:has(:not(a svg.icon-svg)) svg.icon-svg {
 }
 
 .sort-handle.ajax-loading { background-image: url(/loading.gif); }
-tr.ui-sortable-helper { border:1px solid var(--oc-gray-4); }
+.sortable-dragging { cursor: move; user-select: none; }
+.sortable-item-dragging {
+  position: relative;
+  z-index: 100;
+  pointer-events: none;
+  background-color: var(--oc-white);
+  outline: 1px solid var(--oc-gray-4);
+  box-shadow: 0 2px 6px rgba(var(--oc-black-rgb), 0.15);
+}
 svg.svg-loader {
   animation: spin 1s linear infinite;
   transform-origin: center;

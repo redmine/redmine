@@ -13,7 +13,7 @@
   <th></th>
   <th></th>
   </tr></thead>
-  <tbody>
+  <tbody data-controller="sortable">
 <% for tracker in @trackers %>
   <tr>
   <td class="name"><%= link_to tracker.name, edit_tracker_path(tracker) %></td>
@@ -37,7 +37,3 @@
 </table>
 
 <% html_title(l(:label_tracker_plural)) -%>
-
-<%= javascript_tag do %>
-  $(function() { $("table.trackers tbody").positionedItems(); });
-<% end %>

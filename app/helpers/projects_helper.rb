@@ -142,7 +142,7 @@ module ProjectsHelper
       node << render_boards_tree(boards, board, level+1, &block)
       s << content_tag('div', node)
     end
-    content_tag('div', s, :class => 'sort-level')
+    content_tag('div', s, :class => 'sort-level', :data => {:controller => 'sortable'})
   end
 
   def render_api_includes(project, api)

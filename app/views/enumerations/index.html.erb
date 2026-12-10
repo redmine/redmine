@@ -15,6 +15,7 @@
     <th><%= l(:field_active) %></th>
     <th></th>
 </tr></thead>
+<tbody data-controller="sortable">
 <% enumerations.each do |enumeration| %>
 <tr>
     <td class="name"><%= link_to enumeration, edit_enumeration_path(enumeration) %></td>
@@ -26,6 +27,7 @@
     </td>
 </tr>
 <% end %>
+</tbody>
 </table>
 <% else %>
 <p class="nodata"><%= l(:label_no_data) %></p>
@@ -33,7 +35,3 @@
 <% end %>
 
 <% html_title(l(:label_enumerations)) -%>
-
-<%= javascript_tag do %>
-  $(function() { $("table.enumerations tbody").positionedItems(); });
-<% end %>

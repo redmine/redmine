@@ -951,69 +951,22 @@ $(document).ready(function(){
   });
 });
 
-// Workaround for a performance regression in jQuery UI 1.12+ that makes
-// sortable initialization quadratic in the number of items
-// (https://github.com/jquery/jquery-ui/issues/2062). In Redmine, this can
-// freeze Chromium-based browsers on long lists such as custom field
-// enumerations (https://www.redmine.org/issues/44372).
-//
-// Collects all handles first and calls _removeClass and _addClass once each,
-// avoiding the quadratic cost while keeping widget class tracking intact.
-// Remove this override once this is fixed upstream.
-if ($.ui && $.ui.sortable) {
-  $.ui.sortable.prototype._setHandleClassName = function() {
-    var handles = [];
-    this._removeClass(
-      this.element.find(".ui-sortable-handle"),
-      "ui-sortable-handle"
-    );
-    $.each(this.items, function() {
-      var handle = this.instance.options.handle;
-      $.merge(handles, (handle ? this.item.find(handle) : this.item).get());
-    });
-    this._addClass($(handles), "ui-sortable-handle");
-  };
-}
-
-(function($){
-  $.fn.positionedItems = function(sortableOptions, options){
-    var settings = $.extend({
-      firstPosition: 1
-    }, options );
-
-    return this.sortable($.extend({
-      axis: 'y',
-      handle: ".sort-handle",
-      helper: function(event, ui){
-        ui.children('td').each(function(){
-          $(this).width($(this).width());
-        });
-        return ui;
-      },
-      update: function(event, ui) {
-        var sortable = $(this);
-        var handle = ui.item.find(".sort-handle").addClass("ajax-loading");
-        var url = handle.data("reorder-url");
-        var param = handle.data("reorder-param");
-        var data = {};
-        data[param] = {position: ui.item.index() + settings['firstPosition']};
-        $.ajax({
-          url: url,
-          type: 'put',
-          dataType: 'script',
-          data: data,
-          error: function(jqXHR, textStatus, errorThrown){
-            alert(jqXHR.status);
-            sortable.sortable("cancel");
-          },
-          complete: function(jqXHR, textStatus, errorThrown){
-            handle.removeClass("ajax-loading");
-          }
-        });
-      },
-    }, sortableOptions));
+// Kept for plugins. Views use the sortable Stimulus controller directly.
+// Only the items and handle options of the former jQuery UI sortable options are supported.
+$.fn.positionedItems = function(sortableOptions, options) {
+  console.warn('positionedItems is deprecated and will be removed in Redmine 8.0. Use the sortable Stimulus controller instead.');
+  const {items, handle, ...unsupported} = sortableOptions || {};
+  if (Object.keys(unsupported).length > 0) {
+    console.warn(`positionedItems: unsupported options are ignored: ${Object.keys(unsupported).join(', ')}`);
   }
-}( jQuery ));
+  for (const element of this) {
+    if (items) element.dataset.sortableItemsValue = items;
+    if (handle) element.dataset.sortableHandleValue = handle;
+    if (options?.firstPosition !== undefined) element.dataset.sortableFirstPositionValue = options.firstPosition;
+    element.dataset.controller = `${element.dataset.controller || ''} sortable`.trim();
+  }
+  return this;
+};
 
 var warnLeavingUnsavedMessage;
 function warnLeavingUnsaved(message) {
