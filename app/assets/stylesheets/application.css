@@ -2380,6 +2380,16 @@ svg.svg-loader {
   transform-origin: center;
 }
 
+.highlight-fade {
+  animation: highlight-fade 0.4s ease-in-out;
+}
+
+@keyframes highlight-fade {
+  from {
+    background-color: var(--oc-yellow-2);
+  }
+}
+
 @keyframes spin {
   0% {
     transform: rotate(0deg);

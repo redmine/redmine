@@ -1,5 +1,5 @@
 hideModal();
 $('#tab-content-users').html('<%= escape_javascript(render :partial => 'groups/users') %>');
 <% @users.each do |user| %>
-  $('#user-<%= user.id %>').effect("highlight");
+  highlightElement(document.getElementById('user-<%= user.id %>'));
 <% end %>

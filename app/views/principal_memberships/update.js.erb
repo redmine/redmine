@@ -3,7 +3,7 @@
 <% elsif @membership.valid? %>
   $("#member-<%= @membership.id %>-form").empty();
   $("#member-<%= @membership.id %>-roles").html("<%= escape_javascript @membership.roles.sort.collect(&:to_s).join(', ') %>").show();
-  $("#member-<%= @membership.id %>").effect("highlight");
+  highlightElement(document.getElementById('member-<%= @membership.id %>'));
 <% else %>
   alert('<%= raw(escape_javascript(l(:notice_failed_to_save_members, :errors => @membership.errors.full_messages.join(', ')))) %>');
 <% end %>

@@ -1054,6 +1054,14 @@ function hideOnLoad() {
   $('.hol').hide();
 }
 
+// Briefly highlights an element added or updated by an Ajax response
+function highlightElement(element) {
+  if (!element) return;
+
+  element.addEventListener('animationend', () => element.classList.remove('highlight-fade'), { once: true });
+  element.classList.add('highlight-fade');
+}
+
 function addFormObserversForDoubleSubmit() {
   $('form[method=post]').each(function() {
     if (!$(this).hasClass('multiple-submit')) {

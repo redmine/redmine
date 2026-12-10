@@ -4,7 +4,7 @@ hideOnLoad();
 <% if @members.present? && @members.all? {|m| m.persisted? } %>
   hideModal();
   <% @members.each do |member| %>
-    $("#member-<%= member.id %>").effect("highlight");
+    highlightElement(document.getElementById('member-<%= member.id %>'));
   <% end %>
 <% elsif @members.present? %>
   <% errors = @members.collect {|m| m.errors.full_messages}.flatten.uniq.join(', ') %>
