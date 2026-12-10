@@ -2260,12 +2260,15 @@ div.wiki .task-list input.task-list-item-checkbox {
 }
 
 /***** Tooltips *****/
-.ui-tooltip {
+.hover-tooltip {
+  position: absolute;
+  z-index: 9999;
+  max-inline-size: 300px;
+  padding: 8px;
   background: var(--oc-black);
   color: var(--oc-white);
   border-radius: 3px;
   border: 0;
-  box-shadow: none;
   white-space: pre-wrap;
   pointer-events: none;
 }

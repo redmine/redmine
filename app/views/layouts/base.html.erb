@@ -18,7 +18,9 @@
 <!-- page specific tags -->
 <%= yield :header_tags -%>
 </head>
-<body class="<%= body_css_classes %>" data-text-formatting="<%= Setting.text_formatting %>">
+<body class="<%= body_css_classes %>" data-text-formatting="<%= Setting.text_formatting %>"
+      data-controller="tooltip"
+      data-action="mouseover->tooltip#show mouseout->tooltip#leave focusin->tooltip#show focusout->tooltip#leave keydown.esc->tooltip#hide">
 <%= call_hook :view_layouts_base_body_top %>
 <div id="wrapper">
 

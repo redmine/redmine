@@ -82,9 +82,10 @@ class WikiToolbarTest < ApplicationSystemTestCase
 
       find('button.jstb_table').click
       within 'div.jstBlock table.table-generator' do
-        find('button[title="2×3"]').hover
+        button = find('button[title="2×3"]')
+        button.hover
         assert_selector 'td.selected-cell', :count => 6
-        find('button[title="2×3"]').click
+        button.click
       end
       assert_no_selector 'table.table-generator'
       assert_equal "|A |B |\n|--|--|\n|  |  |\n|  |  |\n|  |  |\n", find('#issue_description').value
