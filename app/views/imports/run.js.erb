@@ -1,4 +1,4 @@
-$('#import-progress').progressbar({value: <%= @current.to_i %>});
+document.querySelector('#import-progress progress').value = <%= @current.to_i %>;
 $('#progress-label').text("<%= @current.to_i %> / <%= @import.total_items.to_i %>");
 
 <% if @import.finished? %>

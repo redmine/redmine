@@ -1447,12 +1447,11 @@ span.required {color: var(--oc-red-9);}
 .attachments_fields .icon-attachment, #existing-attachments .icon-attachment {background-image: none; padding-inline-start: 0}
 .attachments_fields input.filename, #existing-attachments .filename {border: 0; inline-size: 250px; color: var(--oc-gray-7); background-color: inherit; }
 .tabular input.filename {max-inline-size: 75% !important;}
-.attachments_fields div.ui-progressbar {
+.attachments_fields progress {
   inline-size: 100px;
   block-size: 14px;
   margin-block: 2px -5px;
   margin-inline: 8px 0;
-  display: inline-block;
 }
 .attachments_fields input.filename {
   block-size: 1.8em;
@@ -1854,6 +1853,17 @@ p.progress-info {clear: inline-start; font-size: 0.8rem; margin-block-start: -4p
 
 .version-overview table.progress {inline-size: 40em;}
 .version-overview table.progress td { block-size: 1.2em; }
+
+progress {
+  appearance: none;
+  border: 1px solid var(--oc-gray-3);
+  border-radius: 3px;
+  background-color: var(--oc-white);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar {background-color: var(--oc-white);}
+progress::-webkit-progress-value {background-color: var(--oc-gray-2);}
+progress::-moz-progress-bar {background-color: var(--oc-gray-2);}
 
 /***** Tabs *****/
 #content .tabs {block-size: 2.6em; margin-block-end: 1.2em; position: relative; overflow: hidden;}
@@ -2447,7 +2457,8 @@ h2 img { vertical-align:middle; }
 }
 .sample-data tr:first-child td {font-weight:bold; text-align:center;}
 
-.ui-progressbar {position: relative;}
+#import-progress {position: relative;}
+#import-progress progress {inline-size: 100%; block-size: 2em;}
 #progress-label {
 position: absolute; inset-inline-start: 50%; inset-block-start: 4px;
 font-weight: bold;
