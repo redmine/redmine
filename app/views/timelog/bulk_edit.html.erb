@@ -41,7 +41,8 @@
     </p>
     <p>
       <label for="time_entry_issue_id"><%= l(:field_issue) %></label>
-      <%= text_field :time_entry, :issue_id, :size => 6 %>
+      <%= text_field :time_entry, :issue_id, :size => 6,
+                     :data => ({:controller => 'autocomplete', :autocomplete_url_value => auto_complete_issues_path} if @project || @target_project) %>
       <label class="inline"><%= check_box_tag 'time_entry[issue_id]', 'none', (@time_entry_params[:issue_id] == 'none'), :id => nil, :data => {:disables => '#time_entry_issue_id'} %><%= l(:button_clear) %></label>
       <span id="time_entry_issue"></span>
     </p>
@@ -92,37 +93,15 @@
   });
 
   <% if @project || @target_project %>
-    observeAutocompleteField('time_entry_issue_id',
-      function(request, callback) {
-        var url = '<%= j auto_complete_issues_path %>';
-        var data = {
-          term: request.term
-        };
-        var project_id;
-        <% if @project %>
-          project_id = '<%= @project.id %>';
-        <% end %>
-
-        current_project_id = $('#time_entry_project_id').val();
-        if(current_project_id === ''){
-          data['project_id'] = project_id;
-        } else {
-          data['project_id'] = current_project_id;
-        }
-
-        $.get(url, data, null, 'json')
-          .done(function(data){
-            callback(data);
-          })
-          .fail(function(jqXHR, status, error){
-            callback([]);
-          });
-      },
-      {
-        select: function(event, ui, data) {
-          $('#time_entry_issue').text(ui.item.label);
-        }
-      }
-    );
+    {
+      const issueField = document.getElementById('time_entry_issue_id');
+      issueField.addEventListener('autocomplete:search', (event) => {
+        const projectId = document.getElementById('time_entry_project_id').value || '<%= @project&.id %>';
+        if (projectId) event.detail.params.set('project_id', projectId);
+      });
+      issueField.addEventListener('autocomplete:select', (event) => {
+        document.getElementById('time_entry_issue').textContent = event.detail.item.label;
+      });
+    }
   <% end %>
 <% end %>

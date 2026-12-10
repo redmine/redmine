@@ -744,57 +744,41 @@ function updateBulkEditFrom(url) {
   });
 }
 
-function observeAutocompleteField(fieldId, url, options) {
-  $(document).ready(function() {
-    $('#'+fieldId).autocomplete($.extend({
-      source: url,
-      minLength: 2,
-      position: {collision: "flipfit"},
-      search: function(){$('#'+fieldId).addClass('ajax-loading');},
-      response: function(){$('#'+fieldId).removeClass('ajax-loading');}
-    }, options));
-    $('#'+fieldId).addClass('autocomplete');
-  });
+// Kept for plugins. Views use the autocomplete Stimulus controller directly.
+// Only a URL source and the select callback of the former jQuery UI options
+// are supported.
+function observeAutocompleteField(fieldId, url, options, multiple) {
+  const name = multiple ? 'multipleAutocompleteField' : 'observeAutocompleteField';
+  console.warn(`${name} is deprecated and will be removed in Redmine 8.0. Use the autocomplete Stimulus controller instead.`);
+  const setup = () => {
+    const field = document.getElementById(fieldId);
+    if (!field) return;
+
+    if (typeof url !== 'string') {
+      console.warn(`${name}: only a URL is supported as the source of #${fieldId}`);
+      return;
+    }
+    const select = options?.select;
+    if (select) {
+      field.addEventListener('autocomplete:select', (event) => {
+        if (select.call(field, event, {item: event.detail.item}) === false) {
+          event.preventDefault();
+        }
+      });
+    }
+    field.dataset.autocompleteUrlValue = url;
+    if (multiple) field.dataset.autocompleteMultipleValue = 'true';
+    field.dataset.controller = `${field.dataset.controller || ''} autocomplete`.trim();
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  } else {
+    setup();
+  }
 }
 
 function multipleAutocompleteField(fieldId, url, options) {
-  function split(val) {
-    return val.split(/,\s*/);
-  }
-
-  function extractLast(term) {
-    return split(term).pop();
-  }
-
-  $(document).ready(function () {
-    $('#' + fieldId).autocomplete($.extend({
-      source: function (request, response) {
-        $.getJSON(url, {
-          term: extractLast(request.term)
-        }, response);
-      },
-      minLength: 2,
-      position: {collision: "flipfit"},
-      search: function () {
-        $('#' + fieldId).addClass('ajax-loading');
-      },
-      response: function () {
-        $('#' + fieldId).removeClass('ajax-loading');
-      },
-      select: function (event, ui) {
-        var terms = split(this.value);
-        // remove the current input
-        terms.pop();
-        // add the selected item
-        terms.push(ui.item.value);
-        // add placeholder to get the comma-and-space at the end
-        terms.push("");
-        this.value = terms.join(", ");
-        return false;
-      }
-    }, options));
-    $('#' + fieldId).addClass('autocomplete');
-  });
+  observeAutocompleteField(fieldId, url, options, true);
 }
 
 function observeSearchfield(fieldId, targetId, url, options) {

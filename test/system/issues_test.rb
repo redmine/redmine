@@ -691,19 +691,19 @@ class IssuesSystemTest < ApplicationSystemTestCase
     page.find('#relations .contextual a').click
     page.fill_in 'relation[issue_to_id]', :with => 'issue'
 
-    within('ul.ui-autocomplete') do
+    within('.autocomplete-listbox') do
       assert page.has_text? 'Bug #12: Closed issue on a locked version'
       assert page.has_text? 'Bug #11: Closed issue on a closed version'
 
-      first('li.ui-menu-item').click
+      first('[role="option"]').click
     end
     assert_equal '12, ', find('#relation_issue_to_id').value
 
     find('#relation_issue_to_id').click.send_keys('issue due')
-    within('ul.ui-autocomplete') do
+    within('.autocomplete-listbox') do
       assert page.has_text? 'Bug #7: Issue due today'
 
-      find('li.ui-menu-item').click
+      find('[role="option"]').click
     end
     assert_equal '12, 7, ', find('#relation_issue_to_id').value
 
@@ -713,6 +713,23 @@ class IssuesSystemTest < ApplicationSystemTestCase
       assert page.has_text? 'Related to Bug #12'
       assert page.has_text? 'Related to Bug #7'
     end
+  end
+
+  def test_edit_should_allow_selecting_relation_from_autocomplete_with_keyboard
+    log_user('admin', 'admin')
+
+    visit '/issues/1'
+    page.find('#relations .contextual a').click
+    field = page.find('#relation_issue_to_id')
+    field.fill_in :with => 'issue due'
+    assert page.has_css?('.autocomplete-listbox [role="option"]', :text => 'Bug #7: Issue due today')
+
+    field.send_keys :down
+    assert_equal 'true', field['aria-expanded']
+    assert page.has_css?('.autocomplete-listbox [aria-selected="true"]', :text => 'Bug #7: Issue due today')
+    field.send_keys :enter
+    assert page.has_no_css?('.autocomplete-listbox [role="option"]', :visible => true)
+    assert_equal '7, ', field.value
   end
 
   def test_update_issue_form_should_include_time_entry_form_only_for_users_with_permission

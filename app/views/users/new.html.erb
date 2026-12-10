@@ -13,18 +13,21 @@
 
 <% if @auth_sources.present? && @auth_sources.any?(&:searchable?) %>
   <%= javascript_tag do %>
-    observeAutocompleteField('user_login', '<%= escape_javascript autocomplete_for_new_user_auth_sources_path %>', {
-      select: function(event, ui) {
-        $('input#user_firstname').val(ui.item.firstname);
-        $('input#user_lastname').val(ui.item.lastname);
-        $('input#user_mail').val(ui.item.mail);
-        $('select#user_auth_source_id option').each(function(){
-          if ($(this).attr('value') == ui.item.auth_source_id) {
-            $(this).prop('selected', true);
-            $('select#user_auth_source_id').trigger('change');
-          }
-        });
-      }
-    });
+    {
+      const loginField = document.getElementById('user_login');
+      loginField.dataset.autocompleteUrlValue = '<%= escape_javascript autocomplete_for_new_user_auth_sources_path %>';
+      loginField.dataset.controller = 'autocomplete';
+      loginField.addEventListener('autocomplete:select', (event) => {
+        const item = event.detail.item;
+        document.getElementById('user_firstname').value = item.firstname;
+        document.getElementById('user_lastname').value = item.lastname;
+        document.getElementById('user_mail').value = item.mail;
+        const authSource = document.getElementById('user_auth_source_id');
+        if ([...authSource.options].some((option) => option.value === item.auth_source_id)) {
+          authSource.value = item.auth_source_id;
+          authSource.dispatchEvent(new Event('change', {bubbles: true}));
+        }
+      });
+    }
   <% end %>
 <% end %>

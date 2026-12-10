@@ -1504,6 +1504,27 @@ input.autocomplete {
 input.autocomplete.ajax-loading {
   background-image: url(/loading.gif);
 }
+.autocomplete-listbox {
+  position: absolute;
+  z-index: 100;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--oc-white);
+  border: 1px solid var(--oc-gray-4);
+  border-radius: 2px;
+  cursor: pointer;
+}
+.autocomplete-listbox [role="option"] {
+  padding-block: 4px;
+  padding-inline: 8px;
+  max-inline-size: 500px;
+}
+.autocomplete-listbox [aria-selected="true"] {
+  background: var(--oc-blue-7);
+  color: var(--oc-white);
+}
 
 .role-visibility {padding-inline-start: 2em;}
 
@@ -2621,15 +2642,6 @@ div.news .reaction {
 }
 
 /* Custom JQuery styles */
-.ui-autocomplete, .ui-menu {
-  border-radius: 2px;
-  border: 1px solid var(--oc-gray-4);
-}
-.ui-autocomplete .ui-menu-item > div, .ui-menu .ui-menu-item > div {
-  padding-block: 4px;
-  padding-inline: 8px;
-  max-inline-size: 500px;
-}
 .ui-state-active, .ui-widget-content .ui-state-active, .ui-widget-header .ui-state-active {
   border-color: var(--oc-blue-7);
   background: var(--oc-blue-7);

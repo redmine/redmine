@@ -11,7 +11,8 @@
   <% end %>
 
   <p>
-    <%= f.text_field :issue_id, :size => 6, :required => Setting.timelog_required_fields.include?('issue_id') %>
+    <%= f.text_field :issue_id, :size => 6, :required => Setting.timelog_required_fields.include?('issue_id'),
+                     :data => {:controller => 'autocomplete', :autocomplete_url_value => auto_complete_issues_path} %>
     <span id="time_entry_issue">
       <%=  link_to_issue(@time_entry.issue) if @time_entry.issue.try(:visible?) %>
     </span>
@@ -51,37 +52,26 @@
     });
   });
 
-  observeAutocompleteField('time_entry_issue_id',
-    function(request, callback) {
-      var url = '<%= j auto_complete_issues_path %>';
-      var data = {
-        term: request.term
-      };
-      var project_id;
+  {
+    const issueField = document.getElementById('time_entry_issue_id');
+    issueField.addEventListener('autocomplete:search', (event) => {
+      const params = event.detail.params;
       <% if @time_entry.new_record? && @project %>
-      project_id = '<%= @project.id %>';
+      const projectId = '<%= @project.id %>';
       <% else %>
-      project_id = $('#time_entry_project_id').val();
+      const projectId = document.getElementById('time_entry_project_id')?.value;
       <% end %>
-      if(project_id){
-        data['project_id'] = project_id;
+      if (projectId) {
+        params.set('project_id', projectId);
       } else {
-        data['scope'] = 'all';
+        params.set('scope', 'all');
       }
-
-      $.get(url, data, null, 'json')
-        .done(function(data){
-          callback(data);
-        })
-        .fail(function(jqXHR, status, error){
-          callback([]);
-        });
-    },
-    {
-      select: function(event, ui) {
-        $('#time_entry_issue').text('');
-        $('#time_entry_issue_id').val(ui.item.value).change();
-      }
-    }
-  );
+    });
+    issueField.addEventListener('autocomplete:select', (event) => {
+      event.preventDefault();
+      document.getElementById('time_entry_issue').textContent = '';
+      issueField.value = event.detail.item.value;
+      issueField.dispatchEvent(new Event('change', {bubbles: true}));
+    });
+  }
 <% end %>
