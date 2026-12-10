@@ -55,6 +55,15 @@ class AccountControllerTest < Redmine::ControllerTest
     assert_equal 2, @request.session[:user_id]
   end
 
+  def test_get_login_while_logged_in_should_not_redirect_to_external_referer
+    @request.session[:user_id] = 2
+    @request.env["HTTP_REFERER"] = 'http://external.test/'
+
+    get :login
+    assert_redirected_to '/'
+    assert_equal 2, @request.session[:user_id]
+  end
+
   def test_get_login_while_logged_in_should_redirect_to_home_by_default
     @request.session[:user_id] = 2
 
