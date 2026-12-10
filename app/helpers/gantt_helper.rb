@@ -287,10 +287,15 @@ module GanttHelper
 
   def gantt_column_resize_handle_tag
     tag.div(
-      class: 'ui-resizable-handle ui-resizable-e',
+      class: 'gantt-column-resizer',
       data: {
         'gantt--column-target': 'handle',
-        action: 'dblclick->gantt--column#fitWidth:prevent'
+        action: %w[
+          pointerdown->gantt--column#startResize
+          pointermove->gantt--column#resize
+          lostpointercapture->gantt--column#endResize
+          dblclick->gantt--column#fitWidth:prevent
+        ].join(' ')
       },
       aria: {hidden: true}
     )

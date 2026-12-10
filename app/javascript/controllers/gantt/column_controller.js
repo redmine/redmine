@@ -52,25 +52,18 @@ export default class extends Controller {
     mobileMode: { type: Boolean, default: false }
   }
 
-  #$element = null
   #columnWidthStore = null
-
-  initialize() {
-    this.$ = window.jQuery
-  }
+  #drag = null
 
   connect() {
-    this.#$element = this.$(this.element)
     this.#columnWidthStore = new ColumnWidthStore(COLUMN_WIDTH_STORE_KEY)
     this.mobileModeValue = this.#isMobile()
 
     this.#restoreWidth()
-    this.#setupResizable()
   }
 
   disconnect() {
-    this.#$element?.resizable("destroy")
-    this.#$element = null
+    this.#drag = null
     this.#columnWidthStore = null
   }
 
@@ -78,14 +71,45 @@ export default class extends Controller {
     this.mobileModeValue = this.#isMobile()
   }
 
-  mobileModeValueChanged(current, old) {
-    if (current == old) return
+  mobileModeValueChanged() {
+    if (!this.hasHandleTarget) return
 
-    if (this.mobileModeValue) {
-      this.#$element?.resizable("disable")
-    } else {
-      this.#$element?.resizable("enable")
+    this.handleTarget.hidden = this.mobileModeValue
+  }
+
+  startResize(event) {
+    if (!event.isPrimary || event.button !== 0 || this.mobileModeValue) return
+
+    event.preventDefault()
+    this.handleTarget.setPointerCapture(event.pointerId)
+    this.#drag = {
+      startX: event.clientX,
+      startWidth: this.element.getBoundingClientRect().width,
+      width: null
     }
+  }
+
+  // The resize starts on the first move, so that a click or a double click
+  // on the handle does not fix the width of the subject column.
+  resize(event) {
+    if (!this.#drag) return
+
+    const dx = event.clientX - this.#drag.startX
+    if (this.#drag.width === null) {
+      if (dx === 0) return
+
+      this.dispatch("resize-start")
+    }
+    this.#drag.width = Math.max(this.minWidthValue, this.#drag.startWidth + dx)
+    this.#setWidth(this.#drag.width)
+  }
+
+  endResize() {
+    if (!this.#drag) return
+
+    const { startWidth, width } = this.#drag
+    this.#drag = null
+    if (width !== null && width !== startWidth) this.#saveWidth(width)
   }
 
   get #columnName() {
@@ -112,30 +136,8 @@ export default class extends Controller {
     this.#saveWidth(width)
   }
 
-  #setupResizable() {
-    const options = {
-      handles: { e: this.handleTarget },
-      minWidth: this.minWidthValue,
-      disabled: this.mobileModeValue,
-      start: () => {
-        this.dispatch("resize-start")
-      },
-      resize: (_event, ui) => {
-        this.#setWidth(ui.size.width)
-      },
-      stop: (_event, ui) => {
-        if (ui.originalSize.width !== ui.size.width) {
-          this.#saveWidth(ui.size.width)
-        }
-      }
-    }
-
-    this.#$element.resizable(options)
-  }
-
   #setWidth(width) {
     this.element.style.setProperty("--gantt-column-width", `${width}px`)
-    this.element.style.removeProperty("width")
     this.dispatch("resize", { detail: { width } })
   }
 

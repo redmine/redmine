@@ -58,8 +58,13 @@
   max-inline-size: none;
 }
 
-.gantt-chart .ui-resizable-e {
+.gantt-column-resizer {
+  position: absolute;
+  inset-block: 0;
+  right: -5px;
+  inline-size: 7px;
   cursor: ew-resize;
+  touch-action: none;
   z-index: 30;
 }
 

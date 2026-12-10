@@ -111,7 +111,7 @@ class GanttsTest < ApplicationSystemTestCase
     visit_gantt
 
     # Wait for column resizing to initialize before reading the width.
-    assert_selector '.gantt-column[data-gantt-column="subjects"].ui-resizable'
+    assert_selector '.gantt-column[data-gantt-column="subjects"][data-gantt--column-width-restored]'
     default_subject_width = column_width('subjects')
 
     drag_column_resizer('subjects', 60)
@@ -119,7 +119,7 @@ class GanttsTest < ApplicationSystemTestCase
     assert resized_subject_width > default_subject_width
 
     page.refresh
-    assert_selector '.gantt-column[data-gantt-column="subjects"].ui-resizable'
+    assert_selector '.gantt-column[data-gantt-column="subjects"][data-gantt--column-width-restored]'
     assert_equal resized_subject_width, column_width('subjects')
 
     expand_options
@@ -129,7 +129,7 @@ class GanttsTest < ApplicationSystemTestCase
 
     ['/projects/subproject1/issues/gantt', '/issues/gantt'].each do |path|
       visit path
-      assert_selector '.gantt-column[data-gantt-column="subjects"].ui-resizable'
+      assert_selector '.gantt-column[data-gantt-column="subjects"][data-gantt--column-width-restored]'
       assert_equal resized_subject_width, column_width('subjects')
 
       expand_options
@@ -141,7 +141,7 @@ class GanttsTest < ApplicationSystemTestCase
   test 'subject width adapts when the sidebar is opened and closed after manual resizing' do
     visit_gantt
     subject_column = '.gantt-column[data-gantt-column="subjects"]'
-    assert_selector "#{subject_column}.ui-resizable"
+    assert_selector "#{subject_column}[data-gantt--column-width-restored]"
 
     find('#sidebar-switch-button').click
     drag_column_resizer('subjects', 500)
@@ -160,7 +160,7 @@ class GanttsTest < ApplicationSystemTestCase
       subject: 'Cannot save a recipe after changing the ingredients and selecting a different category'
     )
     visit_gantt
-    assert_selector '.gantt-column[data-gantt-column="subjects"].ui-resizable'
+    assert_selector '.gantt-column[data-gantt-column="subjects"][data-gantt--column-width-restored]'
 
     expected_width = page.evaluate_script(<<~JS)
       (() => {
@@ -171,11 +171,11 @@ class GanttsTest < ApplicationSystemTestCase
       })()
     JS
 
-    find('.gantt-column[data-gantt-column="subjects"] .ui-resizable-e').double_click
+    find('.gantt-column[data-gantt-column="subjects"] .gantt-column-resizer').double_click
     assert_equal expected_width, column_width('subjects')
 
     page.refresh
-    assert_selector '.gantt-column[data-gantt-column="subjects"].ui-resizable'
+    assert_selector '.gantt-column[data-gantt-column="subjects"][data-gantt--column-width-restored]'
     assert_equal expected_width, column_width('subjects')
   end
 
@@ -245,7 +245,7 @@ class GanttsTest < ApplicationSystemTestCase
   end
 
   def drag_column_resizer(column_id, distance)
-    handle = find("div.gantt-column[data-gantt-column=\"#{column_id}\"] .ui-resizable-e")
+    handle = find("div.gantt-column[data-gantt-column=\"#{column_id}\"] .gantt-column-resizer")
     page.driver.browser.action.click_and_hold(handle.native).move_by(distance, 0).release.perform
   end
 end
