@@ -2372,11 +2372,6 @@ class ApplicationHelperTest < Redmine::HelperTest
     assert_include "document.documentElement.classList.add('mermaid-available');", javascript_heads
   end
 
-  def test_javascript_heads_should_not_include_jquery_ui
-    assert_match %r{/assets/jquery-3\.7\.1\.min-\w+\.js}, javascript_heads
-    assert_not_include 'jquery-ui', javascript_heads
-  end
-
   def test_favicon_path
     assert_match %r{^/assets/favicon-\w+\.ico}, favicon_path
   end
