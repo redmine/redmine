@@ -302,7 +302,7 @@ class SettingsControllerTest < Redmine::ControllerTest
   def test_post_edit_should_store_favicon
     with_settings :favicon => {} do
       post :edit, :params => {
-        :settings => {:favicon => fixture_file_upload('2010/11/101123161450_testfile_1.png', 'image/png')}
+        :settings => {:favicon => uploaded_test_file('2010/11/101123161450_testfile_1.png', 'image/png')}
       }
       assert_redirected_to '/settings'
 
@@ -314,7 +314,7 @@ class SettingsControllerTest < Redmine::ControllerTest
   end
 
   def test_post_edit_should_not_store_favicon_that_is_not_an_icon_image
-    post :edit, :params => {:settings => {:favicon => fixture_file_upload('testfile.svg', 'image/svg+xml')}}
+    post :edit, :params => {:settings => {:favicon => uploaded_test_file('testfile.svg', 'image/svg+xml')}}
     assert_response :success
 
     assert_select_error /Custom favicon is invalid/

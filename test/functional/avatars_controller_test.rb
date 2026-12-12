@@ -112,7 +112,7 @@ class AvatarsControllerTest < Redmine::ControllerTest
 
     set_tmp_attachments_directory
     @request.session[:user_id] = 2
-    put :update, :params => {:avatar => fixture_file_upload('2010/11/101123161450_testfile_1.png', 'image/png')}
+    put :update, :params => {:avatar => uploaded_test_file('2010/11/101123161450_testfile_1.png', 'image/png')}
     assert_redirected_to '/my/avatar'
     assert_equal 'Successful update.', flash[:notice]
 
