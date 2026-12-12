@@ -371,7 +371,6 @@ class Journal < ApplicationRecord
 
   def valid_watcher?(user)
     user.active? &&
-      user.allowed_to?(:add_issue_watchers, journalized.project) &&
       journalized.valid_watcher?(user) &&
       !journalized.watched_by?(user)
   end

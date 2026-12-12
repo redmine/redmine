@@ -2128,7 +2128,6 @@ class Issue < ApplicationRecord
 
   def auto_watcher?(user)
     user.active? &&
-      user.allowed_to?(:add_issue_watchers, project) &&
       valid_watcher?(user) &&
       !watched_by?(user)
   end

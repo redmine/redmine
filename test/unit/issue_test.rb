@@ -3733,7 +3733,7 @@ class IssueTest < ActiveSupport::TestCase
     end
   end
 
-  def test_create_should_not_add_assignee_as_watcher_without_add_issue_watchers_permission
+  def test_create_should_add_assignee_as_watcher_without_add_issue_watchers_permission
     Role.find(1).remove_permission!(:add_issue_watchers)
     user = User.first
     user.pref.auto_watch_on = []
@@ -3742,11 +3742,12 @@ class IssueTest < ActiveSupport::TestCase
     assignee.pref.auto_watch_on = ['issue_assigned_to_me']
     assignee.pref.save
 
-    issue = Issue.new(:project_id => 1, :tracker_id => 1, :author_id => user.id, :assigned_to => assignee, :subject => 'test_create_should_not_add_assignee_as_watcher')
+    issue = Issue.new(:project_id => 1, :tracker_id => 1, :author_id => user.id, :assigned_to => assignee, :subject => 'test_create_should_add_assignee_as_watcher')
 
-    assert_no_difference 'Watcher.count' do
+    assert_difference 'Watcher.count', 1 do
       assert_equal true, issue.save
     end
+    assert issue.watched_by?(assignee)
   end
 
   def test_create_should_keep_assignee_as_watcher_after_reassignment
