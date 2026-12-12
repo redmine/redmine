@@ -67,6 +67,29 @@ jobs:
         run: |
           bin/rails test:autoload
 
+  tests-windows:
+    name: test sqlite3 ruby-4.0 (windows)
+    runs-on: windows-latest
+
+    steps:
+      - name: Configure git line endings
+        run: git config --global core.autocrlf false
+
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Redmine test environment
+        uses: ./.github/actions/setup-redmine
+        with:
+          db-type: sqlite3
+          ruby-version: '4.0'
+
+      - name: Run tests
+        run: bundle exec rails test
+
+      - name: Run autoload test
+        run: bundle exec rails test:autoload
+
   system-tests:
     name: system test
     runs-on: ubuntu-26.04
