@@ -878,6 +878,17 @@ class IssueTest < ActiveSupport::TestCase
     assert_equal 3, issue.tracker_id
   end
 
+  def test_direct_tracker_assignment_after_unallowed_tracker_should_clear_error
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    issue = Issue.new(:project => project, :author_id => 2, :subject => 'Direct assign')
+    issue.send :safe_attributes=, {'tracker_id' => '2'}, User.find(2)
+    issue.tracker_id = 1
+    assert issue.save
+    assert_equal 1, issue.tracker_id
+  end
+
   def test_category_based_assignment
     issue = Issue.create(:project_id => 1, :tracker_id => 1, :author_id => 3,
                          :status_id => 1, :priority => IssuePriority.first,

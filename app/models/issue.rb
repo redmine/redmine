@@ -387,6 +387,7 @@ class Issue < ApplicationRecord
   end
 
   def tracker_id=(tracker_id)
+    @invalid_tracker_id = nil
     if tracker_id.to_s != self.tracker_id.to_s
       self.tracker = (tracker_id.present? ? Tracker.find_by_id(tracker_id) : nil)
     end
@@ -399,6 +400,7 @@ class Issue < ApplicationRecord
   # * or if the status was not part of the new tracker statuses
   # * or the status was nil
   def tracker=(tracker)
+    @invalid_tracker_id = nil
     tracker_was = self.tracker
     association(:tracker).writer(tracker)
     if tracker != tracker_was
@@ -601,14 +603,16 @@ class Issue < ApplicationRecord
       end
     end
 
+    invalid_tracker_id = nil
     if (t = attrs.delete('tracker_id')) && safe_attribute?('tracker_id')
       if allowed_target_trackers(user).where(:id => t.to_i).exists?
         self.tracker_id = t
-        @invalid_tracker_id = nil
       elsif t.present? && t.to_s != tracker_id.to_s
         # Remember the rejected tracker so that the validation can report it
         # instead of silently using another tracker
-        @invalid_tracker_id = t
+        invalid_tracker_id = t
+      else
+        @invalid_tracker_id = nil
       end
     end
     if project && tracker.nil?
@@ -623,6 +627,7 @@ class Issue < ApplicationRecord
       end
       self.tracker ||= allowed_trackers.first
     end
+    @invalid_tracker_id = invalid_tracker_id if invalid_tracker_id
 
     statuses_allowed = new_statuses_allowed_to(user)
     if (s = attrs.delete('status_id')) && safe_attribute?('status_id')
