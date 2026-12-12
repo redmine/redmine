@@ -47,16 +47,17 @@ class IssueAutoWatchableTest < ActiveSupport::TestCase
     end
   end
 
-  def test_auto_watch_should_not_add_watcher_without_add_issue_watchers_permission
+  def test_auto_watch_should_add_watcher_without_add_issue_watchers_permission
     Role.find(1).remove_permission!(:add_issue_watchers)
     issue = Issue.find(1)
     user = User.find(2)
     user.pref.auto_watch_on = ['issue_created']
     user.pref.save
 
-    assert_no_difference 'Watcher.count' do
+    assert_difference 'Watcher.count', 1 do
       issue.auto_watch(user, 'issue_created')
     end
+    assert issue.watched_by?(user)
   end
 
   def test_auto_watch_should_not_add_watcher_if_user_cannot_view_issue

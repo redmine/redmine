@@ -24,7 +24,6 @@ module Issue::AutoWatchable
   # in their preferences and they are allowed to watch the issue
   def auto_watch(user, option)
     return unless user.is_a?(User) && user.active? && user.pref.auto_watch_on?(option)
-    return unless user.allowed_to?(:add_issue_watchers, project)
     return if !valid_watcher?(user) || watched_by?(user)
 
     add_watcher(user)
