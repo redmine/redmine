@@ -604,7 +604,7 @@ class Issue < ApplicationRecord
     end
 
     invalid_tracker_id = nil
-    if (t = attrs.delete('tracker_id')) && safe_attribute?('tracker_id')
+    if (t = attrs.delete('tracker_id')) && safe_attribute?('tracker_id', user)
       if allowed_target_trackers(user).where(:id => t.to_i).exists?
         self.tracker_id = t
       elsif t.present? && t.to_s != tracker_id.to_s

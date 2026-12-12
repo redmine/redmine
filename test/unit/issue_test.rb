@@ -889,6 +889,16 @@ class IssueTest < ActiveSupport::TestCase
     assert_equal 1, issue.tracker_id
   end
 
+  def test_safe_attributes_with_unallowed_tracker_on_existing_issue_uses_given_user
+    project = Project.find(1)
+    project.trackers.delete(Tracker.find(2))
+
+    issue = Issue.find(1)
+    issue.send :safe_attributes=, {'tracker_id' => '2'}, User.find(2)
+    assert !issue.save
+    assert_equal ['is not included in the list'], issue.errors[:tracker_id]
+  end
+
   def test_category_based_assignment
     issue = Issue.create(:project_id => 1, :tracker_id => 1, :author_id => 3,
                          :status_id => 1, :priority => IssuePriority.first,
