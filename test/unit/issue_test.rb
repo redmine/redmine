@@ -3681,6 +3681,19 @@ class IssueTest < ActiveSupport::TestCase
     end
   end
 
+  def test_create_should_add_watcher_without_add_issue_watchers_permission
+    Role.find(1).remove_permission!(:add_issue_watchers)
+    user = User.find(2)
+    user.pref.auto_watch_on = ['issue_created']
+    user.pref.save
+    issue = Issue.new(:project_id => 1, :tracker_id => 1, :author_id => user.id, :subject => 'test_create_should_add_watcher_without_add_issue_watchers_permission')
+
+    assert_difference 'Watcher.count', 1 do
+      assert_equal true, issue.save
+    end
+    assert issue.watched_by?(user)
+  end
+
   def test_create_should_add_author_watcher_only_once
     user = User.first
     user.pref.auto_watch_on=['issue_created']
