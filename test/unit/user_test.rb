@@ -1374,6 +1374,8 @@ class UserTest < ActiveSupport::TestCase
   def test_notify_about_issue
     project = Project.find(1)
     author = User.generate!
+    author.pref.auto_watch_on = []
+    author.pref.save!
     assignee = User.generate!
     Member.create!(:user => assignee, :project => project, :role_ids => [1])
     member = User.generate!
