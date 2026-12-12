@@ -226,6 +226,23 @@ class MailHandlerTest < ActiveSupport::TestCase
     assert issue.description.include?('Lorem ipsum dolor sit amet, consectetuer adipiscing elit.')
   end
 
+  def test_add_issue_with_unallowed_tracker_should_use_the_default_tracker
+    # This email contains: 'Tracker: Feature Request'
+    User.find_by_login('jsmith').roles_for_project(Project.find(2)).each do |role|
+      role.set_permission_trackers :add_issues, [3]
+      role.save!
+    end
+
+    issue =
+      submit_email(
+        'ticket_with_attributes.eml',
+        :allow_override => ['tracker']
+      )
+    assert issue.is_a?(Issue)
+    assert !issue.new_record?
+    assert_equal 'Support request', issue.reload.tracker.to_s
+  end
+
   def test_add_issue_with_spaces_between_attribute_and_separator
     issue =
       submit_email(
@@ -1005,6 +1022,25 @@ class MailHandlerTest < ActiveSupport::TestCase
     # keywords should be removed from the email body
     assert !journal.notes.match(/^Status:/i)
     assert !journal.notes.match(/^Start Date:/i)
+  end
+
+  def test_update_issue_with_unallowed_tracker_should_keep_the_tracker
+    User.find_by_login('jsmith').roles_for_project(Project.find(1)).each do |role|
+      role.set_permission_trackers :add_issues, [3]
+      role.save!
+    end
+
+    journal =
+      submit_email(
+        'ticket_reply_with_status.eml',
+        :allow_override => ['tracker', 'status']
+      ) do |raw|
+        raw.sub!('Status: Resolved', "Status: Resolved\nTracker: Bug")
+      end
+    assert journal.is_a?(Journal)
+    issue = Issue.find(2)
+    assert_equal 'Feature request', issue.tracker.name
+    assert_equal IssueStatus.find_by_name("Resolved"), issue.status
   end
 
   def test_update_issue_with_private_keyword_no
