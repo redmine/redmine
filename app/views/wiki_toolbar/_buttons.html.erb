@@ -1,12 +1,13 @@
+<%# The jst* classes (jstElements, jstSpacer, jstb_*) are deprecated and kept for theme/plugin compatibility. %>
 <% buttons = Redmine::WikiToolbar.buttons(Setting.text_formatting) %>
 <% cache ['wiki_toolbar_buttons', Setting.text_formatting, current_language, buttons] do %>
-  <div class="jstElements" data-wiki-toolbar-target="toolbar">
+  <div class="wiki-toolbar-buttons jstElements" data-wiki-toolbar-target="toolbar">
     <% buttons.each_with_index do |names, index| %>
-      <% if index > 0 %><span class="jstSpacer">&nbsp;</span><% end %>
+      <% if index > 0 %><span class="wiki-toolbar-spacer jstSpacer">&nbsp;</span><% end %>
       <% names.each do |name| %>
         <% title = l(Redmine::WikiToolbar.label_for(name)) %>
         <%= tag.button safe_join([wiki_toolbar_button_icon(name), tag.span(title)].compact),
-                       type: 'button', class: "jstb_#{name}", title: title, tabindex: 200,
+                       type: 'button', class: "wiki-toolbar-button-#{name} jstb_#{name}", title: title, tabindex: 200,
                        aria: ({haspopup: true, expanded: false} if Redmine::WikiToolbar.menus.include?(name)),
                        data: wiki_toolbar_button_data(name) %>
       <% end %>

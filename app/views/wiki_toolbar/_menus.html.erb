@@ -1,7 +1,7 @@
 <% languages = User.current.pref.toolbar_language_options.to_s.split(',') %>
 <% cache ['wiki_toolbar_menus', languages] do %>
   <template data-wiki-toolbar-menu="precode">
-    <ul class="jstMenu dropdown-content" role="menu" popover="auto"
+    <ul class="wiki-toolbar-menu jstMenu dropdown-content" role="menu" popover="auto"
         data-action="click->wiki-toolbar#closeMenu keydown->wiki-toolbar#navigateMenu">
       <% languages.each do |lang| %>
         <li role="none">

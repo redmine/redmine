@@ -28,16 +28,16 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'common_mark' do
       html = render_erb("<%= wiki_textarea_tag('content[text]', 'Hello', :rows => 5, :preview_url => '/preview', :data => {:auto_complete => true}) %>")
 
-      assert_select_in html, 'div.jstBlock[data-controller=wiki-toolbar]:not([hidden]):not([data-wiki-toolbar-field-id-value])' do
+      assert_select_in html, 'div.wiki-toolbar.jstBlock[data-controller=wiki-toolbar]:not([hidden]):not([data-wiki-toolbar-field-id-value])' do
         assert_select '[data-wiki-toolbar-format-value=common_mark]'
         assert_select '[data-wiki-toolbar-preview-url-value=?]', '/preview'
         assert_select '[data-wiki-toolbar-help-url-value=?]', '/help/wiki_syntax'
-        assert_select 'div.jstTabs ul[role=tablist]' do
+        assert_select 'div.wiki-toolbar-tabs.jstTabs ul[role=tablist]' do
           assert_select 'a.tab-edit.selected[aria-selected=true]', :text => 'Edit'
           assert_select 'a.tab-preview[aria-selected=false]', :text => 'Preview'
-          assert_select 'div.jstElements'
+          assert_select 'div.wiki-toolbar-buttons.jstElements'
         end
-        assert_select 'div.jstEditor' do
+        assert_select 'div.wiki-toolbar-editor.jstEditor' do
           assert_select 'textarea#content_text.wiki-edit[name=?][rows="5"][data-wiki-toolbar-target=field][data-auto-complete=true]',
                         'content[text]', :text => 'Hello'
           assert_select 'textarea + div.wiki-preview.hidden#preview_content_text[data-wiki-toolbar-target=preview]'
@@ -115,15 +115,15 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'common_mark' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'div.jstElements' do
+      assert_select_in html, 'div.wiki-toolbar-buttons.jstElements' do
         assert_select 'button', 19
-        assert_select 'span.jstSpacer', 5
-        assert_select 'button.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]:not([aria-haspopup])',
+        assert_select 'span.wiki-toolbar-spacer.jstSpacer', 5
+        assert_select 'button.wiki-toolbar-button-strong.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]:not([aria-haspopup])',
                       'Strong', 'wiki-toolbar#apply' do
           assert_select 'svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--wiki-toolbar-strong"]'
         end
-        assert_select 'button.jstb_ul svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--list"]'
-        assert_select 'button.jstb_pre svg', 0
+        assert_select 'button.wiki-toolbar-button-ul.jstb_ul svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--list"]'
+        assert_select 'button.wiki-toolbar-button-pre.jstb_pre svg', 0
         assert_select 'button.jstb_tl[data-wiki-toolbar-button-param=tl]'
         assert_select 'button.jstb_table[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
         assert_select 'button.jstb_precode[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'
@@ -210,7 +210,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
     with_settings :text_formatting => 'textile' do
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
-      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.jstMenu.dropdown-content[role=menu][popover=auto]' do
+      assert_select_in html, 'template[data-wiki-toolbar-menu=precode] ul.wiki-toolbar-menu.jstMenu.dropdown-content[role=menu][popover=auto]' do
         assert_select 'button.dropdown-item[role=menuitem][tabindex="-1"]', 2
       end
       assert_select_in html, 'ul.jstMenu button[data-action=?][data-wiki-toolbar-lang-param=ruby]', 'wiki-toolbar#insertPrecode',

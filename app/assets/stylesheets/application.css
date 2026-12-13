@@ -1415,7 +1415,7 @@ label.block {
   color: var(--oc-red-9);
 }
 
-.tabular label.error + *:not(#issue_description_and_toolbar), .tabular label.error + div#issue_description_and_toolbar div.jstBlock {
+.tabular label.error + *:not(#issue_description_and_toolbar), .tabular label.error + div#issue_description_and_toolbar div.wiki-toolbar {
   border: 1px solid var(--oc-red-9);
 }
 
@@ -1429,15 +1429,15 @@ label.no-css {
 input#time_entry_comments { inline-size: 90%;}
 input#months { inline-size: 46px; }
 
-.jstBlock .jstTabs, .jstBlock .wiki-preview { inline-size: 99%; }
+.wiki-toolbar .wiki-toolbar-tabs, .wiki-toolbar .wiki-preview { inline-size: 99%; }
 
-.jstBlock .jstTabs { padding-inline-end: 6px; }
-.jstBlock .wiki-preview { padding: 2px; }
-.jstBlock .wiki-preview > p:first-child { padding-block-start: 0 !important; margin-block-start: 0 !important;}
-.jstBlock .wiki-preview > p:last-child { padding-block-end: 0 !important; margin-block-end: 0 !important;}
+.wiki-toolbar .wiki-toolbar-tabs { padding-inline-end: 6px; }
+.wiki-toolbar .wiki-preview { padding: 2px; }
+.wiki-toolbar .wiki-preview > p:first-child { padding-block-start: 0 !important; margin-block-start: 0 !important;}
+.wiki-toolbar .wiki-preview > p:last-child { padding-block-end: 0 !important; margin-block-end: 0 !important;}
 
-.tabular .wiki-preview, .tabular .jstTabs {inline-size: 95%;}
-.tabular.settings .wiki-preview, .tabular.settings .jstTabs { inline-size: 99%; }
+.tabular .wiki-preview, .tabular .wiki-toolbar-tabs {inline-size: 95%;}
+.tabular.settings .wiki-preview, .tabular.settings .wiki-toolbar-tabs { inline-size: 99%; }
 .tabular.settings .wiki-preview p {padding-inline-start: 0 !important}
 .tabular .wiki-preview p {
   min-block-size: initial;
@@ -1446,7 +1446,7 @@ input#months { inline-size: 46px; }
 
 .tabular.settings p, .tabular.settings div.form-field { padding-inline-start: 300px; font-size: 93%; }
 .tabular.settings label{ margin-inline-start: -300px; inline-size: 295px; }
-.tabular.settings textarea, .tabular.settings .wiki-preview, .tabular.settings .jstTabs { inline-size: 99%; }
+.tabular.settings textarea, .tabular.settings .wiki-preview, .tabular.settings .wiki-toolbar-tabs { inline-size: 99%; }
 
 .settings.enabled_scm table {width:100%}
 .settings.enabled_scm td.scm_name{ font-weight: bold; }

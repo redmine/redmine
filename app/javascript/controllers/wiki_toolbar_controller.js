@@ -136,7 +136,7 @@ export default class extends Controller {
     if (event.target === this.field) {
       event.preventDefault()
       this.preview()
-    } else if (this.constructor.lastPreviewed === this && !event.target.closest?.('.jstEditor')) {
+    } else if (this.constructor.lastPreviewed === this && !event.target.closest?.('.wiki-toolbar-editor, .jstEditor')) {
       event.preventDefault()
       this.constructor.lastPreviewed = null
       this.edit()

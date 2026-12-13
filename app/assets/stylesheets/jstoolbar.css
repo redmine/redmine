@@ -4,13 +4,15 @@
  * This code is released under the GNU General Public License.
  */
 
-.jstBlock .hidden {
+/* Deprecated jst* aliases (jstBlock, jstTabs, jstEditor, jstElements, jstSpacer, jstMenu, jstb_*)
+ * are still emitted in HTML for third-party theme/plugin compatibility. */
+.wiki-toolbar .hidden {
     display: none;
 }
-.jstEditor {
+.wiki-toolbar-editor {
     padding-inline-start: 0px;
 }
-.jstEditor textarea, .jstEditor iframe {
+.wiki-toolbar-editor textarea, .wiki-toolbar-editor iframe {
     margin: 0;
 }
 .jstHandle {
@@ -19,26 +21,26 @@
     cursor: s-resize;
     /*background: transparent url(img/resizer.png) no-repeat 45% 50%;*/
 }
-#content .jstTabs.tabs {
+#content .wiki-toolbar-tabs.tabs {
     margin-block-end: -1px;
 }
-#content .jstTabs.tabs ul {border-block-end: 0;}
-#content .jstTabs.tabs li {
+#content .wiki-toolbar-tabs.tabs ul {border-block-end: 0;}
+#content .wiki-toolbar-tabs.tabs li {
     block-size: 42px;
 }
-#content .jstTabs.tabs li:before{
+#content .wiki-toolbar-tabs.tabs li:before{
     content: '';
     display: inline-block;
     vertical-align: middle;
     block-size: 100%;
 }
-#content .jstTabs.tabs li a {
+#content .wiki-toolbar-tabs.tabs li a {
     display: inline-block;
     vertical-align: bottom;
     line-height: 19px;
     border-block-end: 1px solid transparent;
 }
-.jstElements {
+.wiki-toolbar-buttons {
     display: inline-flex;
     align-items: center;
     vertical-align: bottom;
@@ -53,7 +55,7 @@
 }
 .wiki-preview p.empty-preview {color: var(--color-text-muted); font-style: italic; margin-block-start: 1em; text-align: center;}
 
-.jstElements button {
+.wiki-toolbar-buttons button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -71,33 +73,33 @@
     cursor: pointer;
     opacity: 0.7;
 }
-.jstElements button svg.icon-svg {
+.wiki-toolbar-buttons button svg.icon-svg {
     inline-size: 16px;
     block-size: 16px;
     stroke: var(--oc-black);
     stroke-width: 2;
     pointer-events: none;
 }
-.jstElements button:hover {
+.wiki-toolbar-buttons button:hover {
     border-color: var(--oc-gray-5);
     background-color: var(--oc-gray-3);
     opacity:1;
 }
-.jstElements button span {
+.wiki-toolbar-buttons button span {
     display : none;
 }
-.jstElements span {
+.wiki-toolbar-buttons span {
     display : inline;
 }
 
-.jstSpacer {
+.wiki-toolbar-spacer {
     inline-size : 0px;
     font-size: 1px;
     margin-inline-end: 6px;
 }
 
-.jstElements .help { float: inline-end; margin-inline-end: 0.5em; padding-block-start: 8px; font-size: 0.9em; }
-.jstElements .help a {padding-block: 2px; padding-inline-start: 20px; padding-inline-end: 0; background: url(./help.png) no-repeat 0 50%;}
+.wiki-toolbar-buttons .help { float: inline-end; margin-inline-end: 0.5em; padding-block-start: 8px; font-size: 0.9em; }
+.wiki-toolbar-buttons .help a {padding-block: 2px; padding-inline-start: 20px; padding-inline-end: 0; background: url(./help.png) no-repeat 0 50%;}
 
 .table-generator td {
     border: 1px solid var(--oc-gray-4);
@@ -122,14 +124,14 @@
 }
 
 /* Menus opened by the toolbar buttons, positioned by wiki_toolbar_controller.js */
-.jstBlock > [popover] {
+.wiki-toolbar > [popover] {
     position: absolute;
     inset: auto;
     margin: 0;
 }
 
 /* Resets the user agent styles of popovers without overriding the menu styles */
-:where(.jstBlock > [popover]) {
+:where(.wiki-toolbar > [popover]) {
     padding: 0;
     border: 0;
     overflow: visible;
@@ -144,7 +146,7 @@
     padding-inline: 4px; /* .dropdown-content sets the block padding */
 }
 
-.jstMenu {
+.wiki-toolbar-menu {
     max-block-size: 300px;
     overflow-y: auto;
     /* Same as the context menu, regardless of the line height of the form (e.g. .box) */
@@ -154,63 +156,63 @@
 
 /* Buttons (kept for backward compatibility when buttons do not render an inline svg)
 -------------------------------------------------------- */
-.jstb_strong:not(:has(svg)) {
+.wiki-toolbar-button-strong:not(:has(svg)) {
     background-image: url(/jstoolbar/bold.svg);
 }
-.jstb_em:not(:has(svg)) {
+.wiki-toolbar-button-em:not(:has(svg)) {
     background-image: url(/jstoolbar/italic.svg);
 }
-.jstb_ins:not(:has(svg)) {
+.wiki-toolbar-button-ins:not(:has(svg)) {
     background-image: url(/jstoolbar/underline.svg);
 }
-.jstb_del:not(:has(svg)) {
+.wiki-toolbar-button-del:not(:has(svg)) {
     background-image: url(/jstoolbar/strikethrough.svg);
 }
-.jstb_code:not(:has(svg)) {
+.wiki-toolbar-button-code:not(:has(svg)) {
     background-image: url(/jstoolbar/letter-c.svg);
 }
-.jstb_h1:not(:has(svg)) {
+.wiki-toolbar-button-h1:not(:has(svg)) {
     background-image: url(/jstoolbar/h1.svg);
 }
-.jstb_h2:not(:has(svg)) {
+.wiki-toolbar-button-h2:not(:has(svg)) {
     background-image: url(/jstoolbar/h2.svg);
 }
-.jstb_h3:not(:has(svg)) {
+.wiki-toolbar-button-h3:not(:has(svg)) {
     background-image: url(/jstoolbar/h3.svg);
 }
-.jstb_ul:not(:has(svg)) {
+.wiki-toolbar-button-ul:not(:has(svg)) {
     background-image: url(/jstoolbar/list.svg);
 }
-.jstb_ol:not(:has(svg)) {
+.wiki-toolbar-button-ol:not(:has(svg)) {
     background-image: url(/jstoolbar/list-numbers.svg);
 }
-.jstb_tl:not(:has(svg)) {
+.wiki-toolbar-button-tl:not(:has(svg)) {
     background-image: url(/jstoolbar/list-check.svg);
 }
-.jstb_bq:not(:has(svg)) {
+.wiki-toolbar-button-bq:not(:has(svg)) {
     background-image: url(/jstoolbar/indent-increase.svg);
 }
-.jstb_unbq:not(:has(svg)) {
+.wiki-toolbar-button-unbq:not(:has(svg)) {
     background-image: url(/jstoolbar/indent-decrease.svg);
 }
-.jstb_pre::before {
+.wiki-toolbar-button-pre::before {
     content: "pre";
     font-size: 10px;
     color: var(--oc-gray-9);
     font-weight: 700
 }
-.jstb_precode:not(:has(svg)) {
+.wiki-toolbar-button-precode:not(:has(svg)) {
     background-image: url(/jstoolbar/code.svg);
 }
-.jstb_link:not(:has(svg)) {
+.wiki-toolbar-button-link:not(:has(svg)) {
     background-image: url(/jstoolbar/wiki_link.svg);
 }
-.jstb_img:not(:has(svg)) {
+.wiki-toolbar-button-img:not(:has(svg)) {
     background-image: url(/jstoolbar/image.svg);
 }
-.jstb_table:not(:has(svg)) {
+.wiki-toolbar-button-table:not(:has(svg)) {
     background-image: url(/jstoolbar/table.svg);
 }
-.jstb_help:not(:has(svg)) {
+.wiki-toolbar-button-help:not(:has(svg)) {
     background-image: url(/jstoolbar/help.svg);
 }

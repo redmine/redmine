@@ -1,8 +1,9 @@
-<%# Wiki toolbar rendered around the field (the textarea), see WikiToolbarHelper#wiki_toolbar %>
+<%# Wiki toolbar rendered around the field (the textarea), see WikiToolbarHelper#wiki_toolbar.
+    The jst* classes (jstBlock, jstTabs, jstEditor) are deprecated and kept for theme/plugin compatibility. %>
 <% syntax = Redmine::WikiToolbar.syntax_for(Setting.text_formatting) %>
 <% toolbar = local_assigns.fetch(:toolbar, true) %>
 <% shortcuts = Redmine::WikiToolbar.shortcuts_for(Setting.text_formatting) %>
-<%= tag.div class: 'jstBlock', hidden: local_assigns[:adopt_field],
+<%= tag.div class: 'wiki-toolbar jstBlock', hidden: local_assigns[:adopt_field],
             data: {
               controller: 'wiki-toolbar',
               action: [
@@ -18,7 +19,7 @@
               wiki_toolbar_field_id_value: (field_id if local_assigns[:adopt_field])
             } do %>
   <% if toolbar %>
-    <div class="jstTabs tabs">
+    <div class="wiki-toolbar-tabs jstTabs tabs">
       <ul role="tablist">
         <li>
           <%= link_to l(:button_edit), '#', class: 'tab-edit selected', role: 'tab', aria: {selected: true},
@@ -32,7 +33,7 @@
       </ul>
     </div>
   <% end %>
-  <div class="jstEditor" data-wiki-toolbar-target="editor">
+  <div class="wiki-toolbar-editor jstEditor" data-wiki-toolbar-target="editor">
     <%= field %>
     <% if toolbar %>
       <%= tag.div class: 'wiki wiki-preview hidden', id: "preview_#{field_id}", data: {wiki_toolbar_target: 'preview'} %>
