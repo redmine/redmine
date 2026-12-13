@@ -127,7 +127,8 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select 'button.jstb_tl[data-wiki-toolbar-button-param=tl]'
         assert_select 'button.jstb_table[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
         assert_select 'button.jstb_precode[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'
-        assert_select 'button.wiki-toolbar-button-img + button.wiki-toolbar-button-macro.jstb_macro[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=macro]', 'wiki-toolbar#toggleMenu' do
+        assert_select 'button.wiki-toolbar-button-img + button.wiki-toolbar-button-macro.jstb_macro[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=macro]',
+'wiki-toolbar#toggleMenu' do
           assert_select 'svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--wiki-toolbar-macro"]'
         end
         assert_select 'button.jstb_help[data-action=?]', 'wiki-toolbar#help'

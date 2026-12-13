@@ -55,7 +55,7 @@ module Redmine
     MENUS = %w[table precode macro].freeze
     TABLE_MENU_ROWS = 5
     TABLE_MENU_COLS = 10
-    EXCLUDED_MACROS = %i[hello_world].freeze
+    EXCLUDED_MACROS = [:hello_world].freeze
     MACRO_ARGS = {
       :child_pages => 'page, depth=2, parent=1',
       :collapse => 'title',
