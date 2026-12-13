@@ -68,7 +68,7 @@ jobs:
           bin/rails test:autoload
 
   tests-windows:
-    name: test sqlite3 ruby-4.0 (windows)
+    name: test sqlite3 ruby-3.4 (windows)
     runs-on: windows-latest
 
     steps:
@@ -82,7 +82,7 @@ jobs:
         uses: ./.github/actions/setup-redmine
         with:
           db-type: sqlite3
-          ruby-version: '4.0'
+          ruby-version: '3.4'
 
       - name: Run tests
         run: bundle exec rails test
