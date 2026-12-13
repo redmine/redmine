@@ -178,10 +178,10 @@ class Redmine::Helpers::GanttHelperTest < Redmine::HelperTest
     end
 
     assert_equal 0, children_queries
-    assert_select_in subjects, "div.gantt-row[data-gantt-row-key='issue-#{parent_same_version.id}']" do
+    assert_select_in subjects, "div#issue-#{parent_same_version.id}" do
       assert_select '.expander', 1
     end
-    assert_select_in subjects, "div.gantt-row[data-gantt-row-key='issue-#{parent_other_version.id}']" do
+    assert_select_in subjects, "div#issue-#{parent_other_version.id}" do
       assert_select '.expander', 0
     end
   end
