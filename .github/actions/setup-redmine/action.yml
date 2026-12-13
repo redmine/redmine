@@ -12,12 +12,28 @@ inputs:
 runs:
   using: composite
   steps:
-    - name: Install dependencies and configure environment
+    - if: runner.os == 'Linux'
+      name: Install dependencies and configure environment (Linux)
       shell: bash
       run: |
         sudo apt-get update
         sudo apt-get install --yes --quiet ghostscript gsfonts locales subversion bzr cvs mercurial imagemagick pandoc
         sudo locale-gen en_US # for bazaar non ascii test
+
+    - if: runner.os == 'Windows'
+      name: Install dependencies and configure environment (Windows)
+      shell: pwsh
+      run: |
+        choco install --no-progress --yes ghostscript imagemagick pandoc svn hg
+        $machinePath = [System.Environment]::GetEnvironmentVariable("Path", "Machine")
+        $userPath = [System.Environment]::GetEnvironmentVariable("Path", "User")
+        ($machinePath, $userPath) -join ';' -split ';' | Where-Object { $_ } | ForEach-Object {
+          Add-Content -Path $env:GITHUB_PATH -Value $_
+        }
+        Get-ChildItem "C:\Program Files\gs\gs*\bin" -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+          Add-Content -Path $env:GITHUB_PATH -Value $_.FullName
+        }
+        Set-Content -Path config/configuration.yml -Value "test:`n  imagemagick_convert_command: magick" -Encoding utf8
 
     - if: ${{ inputs.db-type == 'sqlite3' }}
       name: Prepare test database for sqlite3
@@ -52,7 +68,7 @@ runs:
       shell: bash
       env:
         RAILS_ENV: test
-        SCMS: subversion,git,git_utf8,filesystem,bazaar,cvs,mercurial
+        SCMS: ${{ runner.os == 'Windows' && 'subversion,git,git_utf8,filesystem,mercurial' || 'subversion,git,git_utf8,filesystem,bazaar,cvs,mercurial' }}
       run: |
         bundle exec rake ci:about
         bundle exec rake ci:setup

@@ -96,6 +96,7 @@ end
 
 group :development, :test do
   gem 'debug'
+  gem 'fiddle', platforms: [:mingw, :x64_mingw, :mswin]
 end
 
 group :development do
