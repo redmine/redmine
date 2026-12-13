@@ -168,6 +168,36 @@ class Redmine::Helpers::GanttHelperTest < Redmine::HelperTest
     assert_select_in subjects, 'div.gantt-row[data-gantt-row-type=project][style*="--gantt-row-indent:4px"]'
   end
 
+  test "#subjects should render parent issue expanders without querying children" do
+    create_gantt
+    version1 = Version.generate!(:project => @project)
+    version2 = Version.generate!(:project => @project)
+    parent_same_version = Issue.generate!(:project => @project, :fixed_version => version1)
+    Issue.generate!(:project => @project, :parent_issue_id => parent_same_version.id, :fixed_version => version1)
+    parent_other_version = Issue.generate!(:project => @project, :fixed_version => version1)
+    Issue.generate!(:project => @project, :parent_issue_id => parent_other_version.id, :fixed_version => version2)
+
+    children_queries = 0
+    callback = lambda do |*, payload|
+      next if payload[:name] == 'SCHEMA' || payload[:cached]
+
+      children_queries += 1 if payload[:sql].match?(/WHERE\s+[`"]?issues[`"]?\.[`"]?parent_id[`"]?\s*=/i)
+    end
+
+    subjects = nil
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+      subjects = @gantt.subjects
+    end
+
+    assert_equal 0, children_queries
+    assert_select_in subjects, "div.gantt-row[data-gantt-row-key='issue-#{parent_same_version.id}']" do
+      assert_select '.expander', 1
+    end
+    assert_select_in subjects, "div.gantt-row[data-gantt-row-key='issue-#{parent_other_version.id}']" do
+      assert_select '.expander', 0
+    end
+  end
+
   test "#subjects version should be rendered" do
     setup_subjects
     @output_buffer = @gantt.subjects
@@ -668,11 +698,36 @@ class Redmine::Helpers::GanttHelperTest < Redmine::HelperTest
                   [today - 9, issue1_child1_child2.id]],
                  issue1_child1_child2_logic
     issues = [issue1_child1_child2, issue1_child1_child1, issue1_child2,
-              issue1_child1, issue2, issue1]
+              issue1_child1, issue2, issue1].each(&:reload)
     Redmine::Helpers::Gantt.sort_issues!(issues)
-    assert_equal [issue1.id, issue1_child1.id, issue1_child2.id,
+    assert_equal [issue1.id, issue1_child2.id, issue1_child1.id,
                   issue1_child1_child2.id, issue1_child1_child1.id, issue2.id],
                  issues.map{|v| v.id}
+  end
+
+  def test_sort_issues_with_missing_ancestors_batches_queries_per_level
+    project = Project.generate!
+    root1 = Issue.generate!(:subject => 'root1', :project => project, :start_date => today - 5)
+    mid1 = Issue.generate!(:parent_issue_id => root1.id, :subject => 'mid1', :project => project)
+    leaf1 = Issue.generate!(:parent_issue_id => mid1.id, :subject => 'leaf1', :project => project, :start_date => today - 1)
+
+    root2 = Issue.generate!(:subject => 'root2', :project => project, :start_date => today - 10)
+    mid2 = Issue.generate!(:parent_issue_id => root2.id, :subject => 'mid2', :project => project)
+    leaf2 = Issue.generate!(:parent_issue_id => mid2.id, :subject => 'leaf2', :project => project, :start_date => today - 2)
+
+    # Omit mid1, mid2, root1, root2 from the list to force 2 levels of ancestor loading
+    issues = Issue.where(:id => [leaf1.id, leaf2.id]).order(:id).to_a
+    expected = issues.sort_by {|i| Redmine::Helpers::Gantt.sort_issue_logic(i)}.map(&:id)
+
+    issues = Issue.where(:id => [leaf1.id, leaf2.id]).order(:id).to_a
+    queries = 0
+    callback = lambda {|*, payload| queries += 1 unless payload[:name] == 'SCHEMA' || payload[:cached]}
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+      Redmine::Helpers::Gantt.sort_issues!(issues)
+    end
+
+    assert_equal expected, issues.map(&:id)
+    assert_equal 2, queries
   end
 
   def test_sort_versions
