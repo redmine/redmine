@@ -80,6 +80,7 @@ module FixedIssuesExtension
   # Used to weight unestimated issues in progress calculation
   def estimated_average
     if @estimated_average.nil?
+      preload_totals
       issues_with_total_estimated_hours = select {|c| c.total_estimated_hours.to_f > 0.0}
       if issues_with_total_estimated_hours.any?
         average = issues_with_total_estimated_hours.sum(&:total_estimated_hours).to_f / issues_with_total_estimated_hours.count
@@ -103,7 +104,8 @@ module FixedIssuesExtension
       progress = 0
       issues_count = open_count + closed_count
       if issues_count > 0
-        done = self.open(open).sum do |c|
+        preload_totals
+        done = select {|c| c.status && c.status.is_closed? == !open}.sum do |c|
           estimated = c.total_estimated_hours.to_f
           estimated = estimated_average unless estimated > 0.0
           ratio = open ? (c.done_ratio || 0) : 100
@@ -113,6 +115,15 @@ module FixedIssuesExtension
       end
       progress
     end
+  end
+
+  def preload_totals
+    return if @totals_preloaded
+
+    @totals_preloaded = true
+    records = to_a
+    ActiveRecord::Associations::Preloader.new(records: records, associations: :status).call
+    Issue.load_visible_total_estimated_hours(records)
   end
 end
 
