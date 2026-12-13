@@ -158,6 +158,37 @@ class VersionTest < ActiveSupport::TestCase
     end
   end
 
+  def test_progress_with_multiple_parents_should_batch_estimated_hours_sum_query
+    project = Project.find(1)
+    v = Version.create!(:project => project, :name => 'BatchedProgress', :effective_date => 7.days.from_now.to_date)
+    closed_status = IssueStatus.where(:is_closed => true).first
+
+    parent1 = add_issue(v, :done_ratio => 50)
+    parent1.generate_child!(:estimated_hours => 10, :done_ratio => 50)
+
+    parent2 = add_issue(v, :status => closed_status)
+    parent2.generate_child!(:estimated_hours => 20, :status => closed_status)
+
+    parent3 = add_issue(v, :done_ratio => 0)
+    parent3.generate_child!(:estimated_hours => 10, :done_ratio => 0)
+
+    User.current = User.find(1)
+    version = Version.find(v.id)
+    sum_queries = 0
+    callback = lambda do |*, payload|
+      next if payload[:name] == 'SCHEMA' || payload[:cached]
+
+      sum_queries += 1 if payload[:sql].match?(/SUM\(.*estimated_hours/i)
+    end
+
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+      assert_progress_equal (10.0 * 50 + 20.0 * 100 + 10.0 * 0) / 40.0, version.completed_percent
+      assert_progress_equal (20.0 * 100) / 40.0, version.closed_percent
+      version.behind_schedule?
+    end
+    assert_equal 1, sum_queries
+  end
+
   def test_should_sort_scheduled_then_unscheduled_versions
     Version.delete_all
     v4 = Version.create!(:project_id => 1, :name => 'v4')

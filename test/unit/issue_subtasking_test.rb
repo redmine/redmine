@@ -362,6 +362,32 @@ class IssueSubtaskingTest < ActiveSupport::TestCase
     assert_equal 12, parent.reload.total_estimated_hours
   end
 
+  def test_load_visible_total_estimated_hours
+    parent1 = Issue.generate!
+    parent1.generate_child!(:estimated_hours => 5)
+    parent1.generate_child!(:estimated_hours => 9, :is_private => true)
+
+    parent2 = Issue.generate!
+    parent2.generate_child!(:estimated_hours => nil)
+
+    leaf = Issue.generate!(:estimated_hours => 3)
+
+    issues = Issue.where(:id => [parent1.id, parent2.id, leaf.id]).order(:id).to_a
+    Issue.load_visible_total_estimated_hours(issues, User.anonymous)
+
+    queries = 0
+    callback = lambda {|*, payload| queries += 1 unless payload[:name] == 'SCHEMA' || payload[:cached]}
+    ActiveSupport::Notifications.subscribed(callback, 'sql.active_record') do
+      assert_equal 5.0, issues.find {|i| i.id == parent1.id}.total_estimated_hours
+      assert_equal 0.0, issues.find {|i| i.id == parent2.id}.total_estimated_hours
+      assert_equal 3.0, issues.find {|i| i.id == leaf.id}.total_estimated_hours
+    end
+    assert_equal 0, queries
+
+    Issue.load_visible_total_estimated_hours(issues, User.find(1))
+    assert_equal 14.0, issues.find {|i| i.id == parent1.id}.total_estimated_hours
+  end
+
   def test_open_issue_with_closed_parent_should_not_validate
     parent = Issue.generate!(:status_id => 5)
     child = Issue.generate!
