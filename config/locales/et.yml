@@ -1628,3 +1628,4 @@ et:
   text_setting_favicon_format: PNG or ICO, up to %{max_size}
   notice_search_tokens_truncated: 'A maximum of %{max} search terms can be used. Only
     the following terms were used: %{tokens}'
+  label_wiki_toolbar_macro: Macro
