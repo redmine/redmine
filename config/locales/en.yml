@@ -1222,6 +1222,7 @@ en:
   label_wiki_toolbar_table: Table
   label_wiki_toolbar_preformatted_text: Preformatted text
   label_wiki_toolbar_preformatted_code: Highlighted code
+  label_wiki_toolbar_macro: Macro
   label_wiki_toolbar_wiki_link: Link to a Wiki page
   label_wiki_toolbar_image: Image
   label_wiki_toolbar_help: Help

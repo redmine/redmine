@@ -116,7 +116,7 @@ class WikiToolbarHelperTest < Redmine::HelperTest
       html = render_erb("<%= wiki_textarea_tag('notes') %>")
 
       assert_select_in html, 'div.wiki-toolbar-buttons.jstElements' do
-        assert_select 'button', 19
+        assert_select 'button', 20
         assert_select 'span.wiki-toolbar-spacer.jstSpacer', 5
         assert_select 'button.wiki-toolbar-button-strong.jstb_strong[title=?][data-action=?][data-wiki-toolbar-button-param=strong][data-wiki-toolbar-shortcut=b]:not([aria-haspopup])',
                       'Strong', 'wiki-toolbar#apply' do
@@ -127,6 +127,9 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select 'button.jstb_tl[data-wiki-toolbar-button-param=tl]'
         assert_select 'button.jstb_table[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=table]', 'wiki-toolbar#toggleMenu'
         assert_select 'button.jstb_precode[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=precode]', 'wiki-toolbar#toggleMenu'
+        assert_select 'button.wiki-toolbar-button-img + button.wiki-toolbar-button-macro.jstb_macro[aria-haspopup=true][aria-expanded=false][data-action=?][data-wiki-toolbar-menu-param=macro]', 'wiki-toolbar#toggleMenu' do
+          assert_select 'svg.s16.icon-svg[aria-hidden=true] use[href$="#icon--wiki-toolbar-macro"]'
+        end
         assert_select 'button.jstb_help[data-action=?]', 'wiki-toolbar#help'
       end
     end
@@ -138,8 +141,9 @@ class WikiToolbarHelperTest < Redmine::HelperTest
 
       assert_select_in html, 'div.jstBlock[data-wiki-toolbar-format-value=textile]'
       assert_select_in html, 'div.jstElements' do
-        assert_select 'button', 18
+        assert_select 'button', 19
         assert_select 'button.jstb_tl', 0
+        assert_select 'button.wiki-toolbar-button-img + button.wiki-toolbar-button-macro[data-wiki-toolbar-menu-param=macro]'
       end
     end
   end
@@ -227,6 +231,33 @@ class WikiToolbarHelperTest < Redmine::HelperTest
         assert_select 'td button[tabindex="-1"]', 50
         assert_select 'td button[title=?][data-action=?][data-wiki-toolbar-cols-param="3"][data-wiki-toolbar-rows-param="2"]',
                       '3×2', 'wiki-toolbar#insertTable'
+      end
+    end
+  end
+
+  def test_macro_menu
+    with_settings :text_formatting => 'common_mark' do
+      html = render_erb("<%= wiki_textarea_tag('notes') %>")
+
+      assert_select_in html, 'template[data-wiki-toolbar-menu=macro] ul.wiki-toolbar-menu.wiki-toolbar-macro-menu.jstMenu.dropdown-content[role=menu][popover=auto]' do
+        assert_select 'button[data-wiki-toolbar-name-param=hello_world]', 0
+        assert_select 'button.dropdown-item[role=menuitem][tabindex="-1"][data-action=?]' \
+                      '[data-wiki-toolbar-name-param=collapse][data-wiki-toolbar-args-param=true][data-wiki-toolbar-block-param=true][title]',
+                      'wiki-toolbar#insertMacro' do
+          assert_select 'strong.macro-name', :text => 'collapse'
+          assert_select 'span.macro-args', :text => '(title)'
+          assert_select 'span.macro-description', :text => /collapsed block/
+        end
+        assert_select 'button.dropdown-item[data-wiki-toolbar-name-param=thumbnail]' \
+                      '[data-wiki-toolbar-args-param=true][data-wiki-toolbar-block-param=false]' do
+          assert_select 'strong.macro-name', :text => 'thumbnail'
+          assert_select 'span.macro-args', :text => '(filename, size=200, title=...)'
+        end
+        assert_select 'button.dropdown-item[data-wiki-toolbar-name-param=macro_list]' \
+                      '[data-wiki-toolbar-args-param=false][data-wiki-toolbar-block-param=false]' do
+          assert_select 'strong.macro-name', :text => 'macro_list'
+          assert_select 'span.macro-args', 0
+        end
       end
     end
   end

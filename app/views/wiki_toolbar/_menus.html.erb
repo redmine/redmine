@@ -1,5 +1,6 @@
 <% languages = User.current.pref.toolbar_language_options.to_s.split(',') %>
-<% cache ['wiki_toolbar_menus', languages] do %>
+<% macros = Redmine::WikiToolbar.macros %>
+<% cache ['wiki_toolbar_menus', languages, macros] do %>
   <template data-wiki-toolbar-menu="precode">
     <ul class="wiki-toolbar-menu jstMenu dropdown-content" role="menu" popover="auto"
         data-action="click->wiki-toolbar#closeMenu keydown->wiki-toolbar#navigateMenu">
@@ -25,5 +26,29 @@
         </tr>
       <% end %>
     </table>
+  </template>
+  <template data-wiki-toolbar-menu="macro">
+    <ul class="wiki-toolbar-menu wiki-toolbar-macro-menu jstMenu dropdown-content" role="menu" popover="auto"
+        data-action="click->wiki-toolbar#closeMenu keydown->wiki-toolbar#navigateMenu">
+      <% macros.each do |macro| %>
+        <li role="none">
+          <%= tag.button type: 'button', class: 'dropdown-item', role: 'menuitem', tabindex: -1,
+                         title: macro[:description].presence,
+                         data: {
+                           action: 'wiki-toolbar#insertMacro',
+                           wiki_toolbar_name_param: macro[:name],
+                           wiki_toolbar_args_param: macro[:has_args],
+                           wiki_toolbar_block_param: macro[:block]
+                         } do %>
+            <span class="macro-signature">
+              <strong class="macro-name"><%= macro[:name] %></strong><% if macro[:args].present? %><span class="macro-args">(<%= macro[:args] %>)</span><% end %>
+            </span>
+            <% if macro[:summary].present? %>
+              <span class="macro-description"><%= macro[:summary] %></span>
+            <% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
   </template>
 <% end %>

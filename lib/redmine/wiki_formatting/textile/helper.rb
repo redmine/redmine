@@ -29,7 +29,7 @@ module Redmine
           %w[h1 h2 h3],
           %w[ul ol],
           %w[bq unbq table pre precode],
-          %w[link img],
+          %w[link img macro],
           %w[help]
         ].freeze
 

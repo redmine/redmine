@@ -85,6 +85,17 @@ export default class extends Controller {
     this.syntax?.table?.(this, cols, rows)
   }
 
+  insertMacro({ params: { name, args = true, block = false } }) {
+    if (block) {
+      const open = args ? `{{${name}()\n` : `{{${name}\n`
+      this.wrapLines(open, '\n}}')
+    } else if (args) {
+      this.wrap(`{{${name}(`, ')}}')
+    } else {
+      this.wrap(`{{${name}}}`, '')
+    }
+  }
+
   help() {
     window.open(this.helpUrlValue, '', 'resizable=yes, location=no, width=300, height=640, menubar=no, status=no, scrollbars=yes')
   }

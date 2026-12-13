@@ -305,5 +305,7 @@
   svg: file-infinity
 - name: wiki-toolbar-img
   alias: photo
+- name: wiki-toolbar-macro
+  svg: braces
 - name: wiki-toolbar-help
   svg: help

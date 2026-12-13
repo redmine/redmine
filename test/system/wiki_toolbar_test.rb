@@ -116,6 +116,34 @@ class WikiToolbarTest < ApplicationSystemTestCase
     end
   end
 
+  def test_insert_macro
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit '/projects/ecookbook/issues/new'
+
+      find('button.wiki-toolbar-button-macro').click
+      within('ul.wiki-toolbar-macro-menu') {find('button[data-wiki-toolbar-name-param=include]').click}
+      assert_no_selector 'ul.wiki-toolbar-macro-menu'
+      assert_equal '{{include()}}', find('#issue_description').value
+
+      fill_in 'Description', :with => 'image.png'
+      select_text 'issue_description', 0, 9
+      find('button.wiki-toolbar-button-macro').click
+      within('ul.wiki-toolbar-macro-menu') {find('button[data-wiki-toolbar-name-param=thumbnail]').click}
+      assert_equal '{{thumbnail(image.png)}}', find('#issue_description').value
+
+      fill_in 'Description', :with => ''
+      find('button.wiki-toolbar-button-macro').click
+      within('ul.wiki-toolbar-macro-menu') {find('button[data-wiki-toolbar-name-param=macro_list]').click}
+      assert_equal '{{macro_list}}', find('#issue_description').value
+
+      fill_in 'Description', :with => 'details'
+      find('button.wiki-toolbar-button-macro').click
+      within('ul.wiki-toolbar-macro-menu') {find('button[data-wiki-toolbar-name-param=collapse]').click}
+      assert_equal "{{collapse()\ndetails\n}}", find('#issue_description').value
+    end
+  end
+
   def test_menus_should_close_with_escape_outside_click_or_toggle
     log_user('jsmith', 'jsmith')
     visit '/projects/ecookbook/issues/new'

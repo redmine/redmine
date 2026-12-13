@@ -47,13 +47,24 @@ module Redmine
       'precode' => :label_wiki_toolbar_preformatted_code,
       'link' => :label_wiki_toolbar_wiki_link,
       'img' => :label_wiki_toolbar_image,
+      'macro' => :label_wiki_toolbar_macro,
       'help' => :label_wiki_toolbar_help
     }.freeze
 
     SHORTCUTS = {'strong' => 'b', 'em' => 'i', 'ins' => 'u'}.freeze
-    MENUS = %w[table precode].freeze
+    MENUS = %w[table precode macro].freeze
     TABLE_MENU_ROWS = 5
     TABLE_MENU_COLS = 10
+    EXCLUDED_MACROS = %i[hello_world].freeze
+    MACRO_ARGS = {
+      :child_pages => 'page, depth=2, parent=1',
+      :collapse => 'title',
+      :include => 'page',
+      :issue => 'id, project=true, tracker=false, subject=false',
+      :macro_list => nil,
+      :recent_pages => 'days=7, limit=5, time=true, project=id, include_subprojects=true',
+      :thumbnail => 'filename, size=200, title=...'
+    }.freeze
 
     # Returns the groups of buttons of the given text formatter, or nil if it
     # does not use the toolbar
@@ -71,6 +82,31 @@ module Redmine
     # Returns the names of the buttons that open a dropdown menu
     def self.menus
       MENUS
+    end
+
+    # Returns metadata for the wiki macros shown in the toolbar macro menu
+    def self.macros
+      Redmine::WikiFormatting::Macros.available_macros.
+        except(*EXCLUDED_MACROS).
+        sort_by {|name, _| name.to_s}.
+        map do |name, options|
+          description = options[:desc].to_s.strip
+          summary = description.lines.first.to_s.strip.sub(/\.\s.*/, '.')
+          method_name = "macro_#{name}"
+          block =
+            Redmine::WikiFormatting::Macros::Definitions.method_defined?(method_name) &&
+            Redmine::WikiFormatting::Macros::Definitions.instance_method(method_name).arity == 3
+          has_args = !MACRO_ARGS.key?(name) || !MACRO_ARGS[name].nil?
+
+          {
+            name: name.to_s,
+            args: MACRO_ARGS[name],
+            has_args: has_args,
+            block: block,
+            summary: summary,
+            description: description
+          }
+        end
     end
 
     # Returns the I18n key for the given button name

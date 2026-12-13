@@ -154,6 +154,30 @@
     line-height: normal;
 }
 
+.wiki-toolbar-macro-menu {
+    max-inline-size: 360px;
+}
+
+.wiki-toolbar-macro-menu button.dropdown-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+}
+
+.wiki-toolbar-macro-menu .macro-signature {
+    font-family: var(--fonts-monospace);
+}
+
+.wiki-toolbar-macro-menu .macro-args {
+    color: var(--oc-gray-7);
+}
+
+.wiki-toolbar-macro-menu .macro-description {
+    color: var(--color-text-muted);
+    font-size: 0.9em;
+    white-space: normal;
+}
+
 /* Buttons (kept for backward compatibility when buttons do not render an inline svg)
 -------------------------------------------------------- */
 .wiki-toolbar-button-strong:not(:has(svg)) {
