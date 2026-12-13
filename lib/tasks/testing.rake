@@ -47,10 +47,15 @@ namespace :test do
 
       desc "Creates a test subversion repository"
       task :subversion => :create_dir do
+        require 'zlib'
         repo_path = "tmp/test/subversion_repository"
         unless File.exist?(repo_path)
-          system "svnadmin create #{repo_path}"
-          system "gunzip < test/fixtures/repositories/subversion_repository.dump.gz | svnadmin load #{repo_path}"
+          system "svnadmin", "create", repo_path
+          Zlib::GzipReader.open("test/fixtures/repositories/subversion_repository.dump.gz") do |gz|
+            IO.popen(["svnadmin", "load", repo_path], "wb") do |io|
+              IO.copy_stream(gz, io)
+            end
+          end
         end
       end
 
