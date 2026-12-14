@@ -307,6 +307,107 @@ jsToolBar.prototype = {
     this.encloseSelection(stag,etag);
   },
 
+  replaceRange: function(start, end, subst) {
+    if (this.textarea.value.slice(start, end) === subst) {
+      return true;
+    }
+    if (document.activeElement === this.textarea && typeof(document.execCommand) === 'function') {
+      this.textarea.setSelectionRange(start, end);
+      try {
+        return subst.length > 0
+          ? document.execCommand('insertText', false, subst)
+          : document.execCommand('delete');
+      } catch (e) {
+        return false;
+      }
+    }
+    return false;
+  },
+
+  // Like replaceRange, but keeps the selection collapsed throughout so browsers
+  // on X11 do not publish [start, end) to the primary (middle-click) selection.
+  rewriteRange: function(start, end, subst) {
+    var field = this.textarea;
+    if (field.selectionStart === start && field.selectionEnd === end) {
+      return this.replaceRange(start, end, subst);
+    }
+
+    var oldText = field.value.slice(start, end);
+    if (oldText === subst) {
+      return true;
+    }
+
+    var origLen = field.value.length;
+
+    if (document.activeElement === field && typeof(document.execCommand) === 'function') {
+      var execInsert = function(text) {
+        if (!text) { return true; }
+        try {
+          return document.execCommand('insertText', false, text);
+        } catch (e) {
+          return false;
+        }
+      };
+
+      var minLen = Math.min(oldText.length, subst.length);
+      var prefixLen = 0;
+      while (prefixLen < minLen && oldText[prefixLen] === subst[prefixLen]) { prefixLen++; }
+      if (prefixLen > 0 && oldText.charCodeAt(prefixLen) >= 0xDC00 && oldText.charCodeAt(prefixLen) <= 0xDFFF) {
+        prefixLen--;
+      }
+
+      var suffixLen = 0;
+      while (suffixLen < minLen - prefixLen &&
+             oldText[oldText.length - 1 - suffixLen] === subst[subst.length - 1 - suffixLen]) {
+        suffixLen++;
+      }
+      if (suffixLen > 0) {
+        var prevCode = oldText.charCodeAt(oldText.length - suffixLen - 1);
+        if (prevCode >= 0xD800 && prevCode <= 0xDBFF) { suffixLen--; }
+      }
+
+      var editStart = start + prefixLen;
+      var editEnd = end - suffixLen;
+      var oldMid = oldText.slice(prefixLen, oldText.length - suffixLen);
+      var newMid = subst.slice(prefixLen, subst.length - suffixLen);
+
+      var keepIdx = oldMid.length > 0 && newMid.length > 0 ? newMid.indexOf(oldMid) : -1;
+      if (keepIdx !== -1) {
+        var before = newMid.slice(0, keepIdx);
+        var after = newMid.slice(keepIdx + oldMid.length);
+        field.setSelectionRange(editStart, editStart);
+        if (execInsert(before)) {
+          var afterPos = editEnd + before.length;
+          field.setSelectionRange(afterPos, afterPos);
+          if (execInsert(after)) { return true; }
+        }
+      } else {
+        field.setSelectionRange(editEnd, editEnd);
+        var deleted = true;
+        while (field.selectionStart > editStart) {
+          var prev = field.selectionStart;
+          try {
+            if (!document.execCommand('delete') || field.selectionStart >= prev) {
+              deleted = false;
+              break;
+            }
+          } catch (e) {
+            deleted = false;
+            break;
+          }
+        }
+        if (deleted) {
+          field.setSelectionRange(editStart, editStart);
+          if (execInsert(newMid)) { return true; }
+        }
+      }
+    }
+
+    var currentEnd = end + (field.value.length - origLen);
+    field.value = field.value.substring(0, start) + subst + field.value.substring(currentEnd);
+    return true;
+  },
+
   encloseLineSelection: function(prefix, suffix, fn) {
     this.textarea.focus();
 
@@ -348,8 +449,7 @@ jsToolBar.prototype = {
       range.move('character', -suffix.length);
       range.select();
     } else if (typeof(this.textarea["setSelectionRange"]) != "undefined") {
-      this.textarea.value = this.textarea.value.substring(0, start) + subst +
-      this.textarea.value.substring(end);
+      this.rewriteRange(start, end, subst);
       if (sel || (!prefix && start === end)) {
         this.textarea.setSelectionRange(start + subst.length, start + subst.length);
       } else {
@@ -401,8 +501,10 @@ jsToolBar.prototype = {
       range.select();
 //      this.textarea.caretPos -= suffix.length;
     } else if (typeof(this.textarea["setSelectionRange"]) != "undefined") {
-      this.textarea.value = this.textarea.value.substring(0, start) + subst +
-      this.textarea.value.substring(end);
+      if (!this.replaceRange(start, end, subst)) {
+        this.textarea.value = this.textarea.value.substring(0, start) + subst +
+        this.textarea.value.substring(end);
+      }
       if (sel) {
         this.textarea.setSelectionRange(start + subst.length, start + subst.length);
       } else {
