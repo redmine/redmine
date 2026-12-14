@@ -395,6 +395,30 @@ class ListAutofillSystemTest < ApplicationSystemTestCase
     end
   end
 
+  def test_remove_list_marker_keeps_selection_collapsed
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('* item one', :enter)
+      assert_equal "* item one\n* ", textarea.value
+
+      page.execute_script(<<~JS, textarea)
+        const el = arguments[0]
+        window._nonCollapsedSelection = false
+        const orig = el.setSelectionRange.bind(el)
+        el.setSelectionRange = function(start, end, ...rest) {
+          if (start !== end) window._nonCollapsedSelection = true
+          return orig(start, end, ...rest)
+        }
+      JS
+
+      textarea.send_keys(:enter)
+      assert_equal "* item one\n", textarea.value
+      assert_equal false, page.evaluate_script('window._nonCollapsedSelection')
+    end
+  end
+
   def test_autofill_scrolls_caret_into_view
     with_settings :text_formatting => 'common_mark' do
       visit '/projects/ecookbook/issues/new'

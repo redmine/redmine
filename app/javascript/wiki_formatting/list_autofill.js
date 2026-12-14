@@ -4,7 +4,7 @@
  * This code is released under the GNU General Public License.
  */
 
-import { replaceRange } from 'wiki_formatting/text_edit'
+import { replaceRange, rewriteRange } from 'wiki_formatting/text_edit'
 
 function applyListAutofill(event, formatLine, { signal } = {}) {
   const input = event.currentTarget
@@ -21,7 +21,7 @@ function applyListAutofill(event, formatLine, { signal } = {}) {
   switch (result.action) {
     case 'remove':
       event.preventDefault()
-      replaceRange(input, '', lineStartPos, selectionStart)
+      rewriteRange(input, '', lineStartPos, selectionStart)
       break
     case 'insert': {
       // Let the native line break run so the browser records it in the undo

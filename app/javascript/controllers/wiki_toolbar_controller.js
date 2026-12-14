@@ -423,12 +423,13 @@ export default class extends Controller {
     const res = fn ? fn(sel) : sel
     const subst = prefix + res + suffix
     const caret = (sel || (!prefix && emptySelection)) ? start + subst.length : start + prefix.length
-    this.replaceRange(subst, start, end, caret, scrollPos)
+    this.replaceRange(subst, start, end, caret, scrollPos, { collapseSelection: true })
   }
 
-  replaceRange(text, start, end, caret, scrollPos) {
+  replaceRange(text, start, end, caret, scrollPos, { collapseSelection = false } = {}) {
     if (this.textEdit) {
-      this.textEdit.replaceRange(this.field, text, start, end)
+      const edit = collapseSelection ? this.textEdit.rewriteRange : this.textEdit.replaceRange
+      edit(this.field, text, start, end)
     } else {
       this.field.setRangeText(text, start, end, 'end')
       this.field.dispatchEvent(new Event('input', { bubbles: true }))
