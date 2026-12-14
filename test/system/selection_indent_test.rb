@@ -101,7 +101,29 @@ class SelectionIndentSystemTest < ApplicationSystemTestCase
     end
   end
 
+  def test_tab_indent_preserves_undo_and_redo
+    with_settings :text_formatting => 'common_mark' do
+      visit '/projects/ecookbook/issues/new'
+
+      el = find('#issue_description')
+      el.send_keys('hello', :enter, 'world')
+      page.execute_script("arguments[0].setSelectionRange(0, arguments[0].value.length)", el)
+      el.send_keys(:tab)
+      assert_equal "  hello\n  world", el.value
+
+      el.send_keys([modifier_key, 'z'])
+      assert_equal "hello\nworld", el.value
+
+      el.send_keys([modifier_key, :shift, 'z'])
+      assert_equal "  hello\n  world", el.value
+    end
+  end
+
   private
+
+  def modifier_key
+    osx? ? :command : :control
+  end
 
   # Sets textarea to support multi-line input and custom selection.
   # Avoids `fill_in`, which sends keystrokes and can trigger list autofill.

@@ -115,6 +115,80 @@ class KeyboardShortcutsTest < ApplicationSystemTestCase
     end
   end
 
+  def test_wiki_toolbar_button_preserves_undo_and_redo
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit 'issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('hello')
+      page.execute_script('arguments[0].setSelectionRange(0, 5)', textarea)
+      find('button.jstb_strong').click
+      assert_equal '**hello**', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal '', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal '**hello**', textarea.value
+    end
+  end
+
+  def test_wiki_toolbar_shortcut_preserves_undo_and_redo
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit 'issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('hello')
+      page.execute_script('arguments[0].setSelectionRange(0, 5)', textarea)
+      textarea.send_keys([modifier_key, 'i'])
+      assert_equal '*hello*', textarea.value
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal '*hello*', textarea.value
+    end
+  end
+
+  def test_line_toolbar_button_keeps_selection_collapsed_and_preserves_undo
+    with_settings :text_formatting => 'common_mark' do
+      log_user('jsmith', 'jsmith')
+      visit 'issues/new'
+
+      textarea = find('#issue_description')
+      textarea.send_keys('hello')
+
+      page.execute_script(<<~JS, textarea)
+        const el = arguments[0]
+        window._nonCollapsedSelection = false
+        const orig = el.setSelectionRange.bind(el)
+        el.setSelectionRange = function(start, end, ...rest) {
+          if (start !== end) window._nonCollapsedSelection = true
+          return orig(start, end, ...rest)
+        }
+      JS
+
+      find('button.jstb_h1').click
+      assert_equal '# hello', textarea.value
+      assert_equal false, page.evaluate_script('window._nonCollapsedSelection')
+
+      textarea.send_keys([modifier_key, 'z'])
+      assert_equal 'hello', textarea.value
+
+      textarea.send_keys([modifier_key, :shift, 'z'])
+      assert_equal '# hello', textarea.value
+    end
+  end
+
   private
 
   def modifier_key

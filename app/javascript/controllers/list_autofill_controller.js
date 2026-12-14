@@ -33,18 +33,71 @@ class ListAutofillHandler {
     switch (result.action) {
       case 'remove':
         event.preventDefault()
-        this.input.setRangeText('', lineStartPos, selectionStart, 'start')
+        this.deleteRange(lineStartPos, selectionStart)
         break
-      case 'insert':
-        event.preventDefault()
-        const insertText = "\n" + result.text
-        const newValue = value.slice(0, selectionStart) + insertText + value.slice(selectionStart)
-        const newCursor = selectionStart + insertText.length
-        this.input.value = newValue
-        this.input.setSelectionRange(newCursor, newCursor)
+      case 'insert': {
+        // Let the native line break run so the browser records it in the undo
+        // stack and scrolls the caret into view, then insert the list marker.
+        const onInput = (inputEvent) => {
+          if (inputEvent.inputType !== 'insertLineBreak') return
+          this.insertText(result.text)
+        }
+        this.input.addEventListener('input', onInput, { once: true })
+        setTimeout(() => this.input.removeEventListener('input', onInput), 0)
         break
+      }
       default:
         return
+    }
+  }
+
+  insertText(text) {
+    if (!text) return
+    const { selectionStart, selectionEnd } = this.input
+
+    let executed = false
+    if (document.activeElement === this.input && typeof document.execCommand === 'function') {
+      try {
+        executed = document.execCommand('insertText', false, text)
+      } catch {
+        executed = false
+      }
+    }
+
+    if (!executed) {
+      this.input.setRangeText(text, selectionStart, selectionEnd, 'end')
+      this.input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
+  }
+
+  // Deletes [start, end) with the caret collapsed throughout so browsers on X11
+  // do not publish the deleted marker to the primary (middle-click) selection.
+  deleteRange(start, end) {
+    if (start >= end) return
+    const origLen = this.input.value.length
+
+    let executed = false
+    if (document.activeElement === this.input && typeof document.execCommand === 'function') {
+      this.input.setSelectionRange(end, end)
+      executed = true
+      while (this.input.selectionStart > start) {
+        const prev = this.input.selectionStart
+        try {
+          if (!document.execCommand('delete') || this.input.selectionStart >= prev) {
+            executed = false
+            break
+          }
+        } catch {
+          executed = false
+          break
+        }
+      }
+    }
+
+    if (!executed) {
+      const currentEnd = end + (this.input.value.length - origLen)
+      this.input.setRangeText('', start, currentEnd, 'end')
+      this.input.dispatchEvent(new Event('input', { bubbles: true }))
     }
   }
 }
@@ -134,7 +187,7 @@ class TextileListFormatter {
 
 export default class extends Controller {
   handleBeforeInput(event) {
-    if (event.inputType != 'insertLineBreak') return
+    if (event.defaultPrevented || event.inputType != 'insertLineBreak') return
 
     const format = event.params.textFormatting
     new ListAutofillHandler(event.currentTarget, format).run(event)

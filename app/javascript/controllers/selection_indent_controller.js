@@ -25,12 +25,34 @@ export default class extends Controller {
       : lines.map(line => this.#indentLine(line))
 
     const newText = newLines.join("\n")
+    if (newText === selectedText) return
 
-    input.setRangeText(newText, start, endPos, "preserve")
+    const scrollPos = input.scrollTop
+    this.#replaceRange(input, newText, start, endPos)
     input.setSelectionRange(
       Math.max(start, selectionStart + newLines[0].length - lines[0].length),
       selectionEnd + newText.length - selectedText.length
     )
+    input.scrollTop = scrollPos
+  }
+
+  #replaceRange(field, text, start, end) {
+    let executed = false
+    if (document.activeElement === field && typeof document.execCommand === 'function') {
+      field.setSelectionRange(start, end)
+      try {
+        executed = text.length > 0
+          ? document.execCommand('insertText', false, text)
+          : document.execCommand('delete')
+      } catch {
+        executed = false
+      }
+    }
+
+    if (!executed) {
+      field.setRangeText(text, start, end, 'preserve')
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    }
   }
 
   #indentLine(line) {

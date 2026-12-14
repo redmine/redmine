@@ -147,13 +147,21 @@ export default class extends Controller {
 
   #insertTextAtCursor(input, text) {
     const { selectionStart, selectionEnd } = input
-
     const replacement = `${text}\n\n`
 
-    input.setRangeText(replacement, selectionStart, selectionEnd, 'end')
-    const newCursorPos = selectionStart + replacement.length
-    input.setSelectionRange(newCursorPos, newCursorPos)
+    let executed = false
+    if (document.activeElement === input && typeof document.execCommand === 'function') {
+      input.setSelectionRange(selectionStart, selectionEnd)
+      try {
+        executed = document.execCommand('insertText', false, replacement)
+      } catch {
+        executed = false
+      }
+    }
 
-    input.dispatchEvent(new Event('input', { bubbles: true }))
+    if (!executed) {
+      input.setRangeText(replacement, selectionStart, selectionEnd, 'end')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    }
   }
 }
