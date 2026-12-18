@@ -1625,4 +1625,4 @@
   setting_favicon: 自訂網站圖示 (favicon)
   text_setting_favicon_format: PNG 或 ICO 格式，最大 %{max_size}
   notice_search_tokens_truncated: '最多只能使用 %{max} 個搜尋關鍵字，僅使用了下列關鍵字：%{tokens}'
-  label_wiki_toolbar_macro: Macro
+  label_wiki_toolbar_macro: 巨集
