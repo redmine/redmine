@@ -1456,6 +1456,7 @@ fieldset#notified_events .parent { padding-inline-start: 20px; }
 
 span.required {color: var(--oc-red-9);}
 .summary {font-style: italic;}
+p.author, p > span.author {color: var(--color-text-muted);}
 
 .check_box_group {
   display:block;
@@ -2701,7 +2702,6 @@ div.news .reaction {
 #news-list article.news-article header p.author {
   margin-block-start: 2px;
   margin-block-end: 2px;
-  color: var(--color-text-muted);
 }
 #news-list article.news-article .wiki > p:first-child {
   margin-block-start: 2px;
