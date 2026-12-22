@@ -167,5 +167,9 @@ class SettingTest < ActiveSupport::TestCase
         assert_equal [], Setting.enabled_scm
       end
     end
+
+    with_settings :enabled_scm => '' do
+      assert_equal [], Setting.enabled_scm
+    end
   end
 end

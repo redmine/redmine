@@ -389,7 +389,7 @@ class Setting < ApplicationRecord
   # This must be defined after running load_available_settings since it
   # overrides the default enabled_scm setting reader.
   def self.enabled_scm
-    enabled_scm = self[:enabled_scm] & Redmine::Scm::Base.all
+    enabled_scm = Array(self[:enabled_scm]) & Redmine::Scm::Base.all
     enabled_scm.keep_if do |scm_name|
       Repository.repository_class(scm_name)&.scm_available
     end.freeze
