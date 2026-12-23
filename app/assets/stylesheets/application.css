@@ -2689,6 +2689,9 @@ div.news .reaction {
   font-size: 0.9em;
   margin-inline-start: 10px;
 }
+:is(div.news, #block-news) span.summary {
+  color: var(--color-text-muted);
+}
 #news-list article.news-article {
   padding-block-start: 10px;
 }
