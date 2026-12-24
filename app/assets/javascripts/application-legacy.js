@@ -575,6 +575,9 @@ function showModal(id, width, title) {
 }
 
 function createModalDialog(element) {
+  // Remove the previous dialog if the element was rendered again
+  document.querySelector(`dialog.modal > #${CSS.escape(element.id)}`)?.parentElement.remove();
+
   const dialog = document.createElement('dialog');
   dialog.className = 'modal';
   dialog.setAttribute('aria-labelledby', `${element.id}-modal-title`);
