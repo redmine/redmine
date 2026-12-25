@@ -54,7 +54,7 @@
       $("#project_inherit_members").change(function(){
         if (!$(this).is(':checked')) {
           if (!confirm("<%= escape_javascript(l(:text_own_membership_delete_confirmation)) %>")) {
-            $("#project_inherit_members").attr("checked", true);
+            $("#project_inherit_members").prop("checked", true);
           }
         }
       });
