@@ -775,7 +775,7 @@ module Redmine
       end
 
       def calc_progress_date(start_date, end_date, progress)
-        start_date + (end_date - start_date + 1) * (progress / 100.0)
+        start_date.to_datetime + (end_date - start_date + 1) * (progress / 100.0)
       end
 
       # Singleton class method is public
