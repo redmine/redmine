@@ -28,6 +28,7 @@ class JournalsControllerTest < Redmine::ControllerTest
     get(:index, :params => {:project_id => 1})
     assert_response :success
     assert_equal 'application/atom+xml', @response.media_type
+    assert_select 'feed>icon'
   end
 
   def test_index_with_invalid_query_id
