@@ -23,7 +23,7 @@
     <label><%= l(:label_display_type) %></label>
     <% query.available_display_types.each do |t| %>
       <%= radio_button_tag('settings[project_list_display_type]', t, Setting.project_list_display_type == t, :id => "setting_project_list_display_type_#{t}") %>
-      <%= content_tag('label', l(:"label_display_type_#{t}"), :for => "settings_project_list_display_type_#{t}", :class => "inline") %>
+      <%= content_tag('label', l(:"label_display_type_#{t}"), :for => "setting_project_list_display_type_#{t}", :class => "inline") %>
     <% end %>
   </p>
   <div id="list-definition">
