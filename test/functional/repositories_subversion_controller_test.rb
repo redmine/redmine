@@ -393,6 +393,22 @@ class RepositoriesSubversionControllerTest < Redmine::RepositoryControllerTest
       assert_response :success
       assert_equal 'text/plain', @response.media_type
       assert_match /attachment/, @response.headers['Content-Disposition']
+
+      # The test repository does not have .mjs files
+      entry = Redmine::Scm::Adapters::Entry.new(:name => 'foo.mjs', :path => 'subversion_test/foo.mjs', :kind => 'file')
+      Repository::Subversion.any_instance.stubs(:entry).returns(entry)
+      Repository::Subversion.any_instance.stubs(:cat).returns('export default 1;')
+      get(
+        :raw,
+        :params => {
+          :id => PRJ_ID,
+          :repository_id => @repository.id,
+          :path => repository_path_hash(['subversion_test', 'foo.mjs'])[:param]
+        }
+      )
+      assert_response :success
+      assert_equal 'text/plain', @response.media_type
+      assert_match /attachment/, @response.headers['Content-Disposition']
     end
 
     def test_directory_entry

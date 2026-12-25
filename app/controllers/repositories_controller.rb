@@ -167,7 +167,7 @@ class RepositoriesController < ApplicationController
       case send_type
       when nil
         # No MIME type detected. Let Rails use the default type.
-      when 'application/javascript'
+      when 'application/javascript', 'text/javascript'
         # Avoid ActionController::InvalidCrossOriginRequest exception by setting non-JS content type
         send_opt[:type] = 'text/plain'
       else
