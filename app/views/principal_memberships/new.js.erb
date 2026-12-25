@@ -4,10 +4,10 @@ showModal('ajax-modal', '700px');
 $('.projects-selection').on('click', 'input[type=checkbox]', function(e){
   if (!$(this).is(':checked')) {
     if ($(this).closest('li').find('ul input[type=checkbox]:not(:checked)').length > 0) {
-      $(this).closest('li').find('ul input[type=checkbox]:not(:checked)').attr('checked', 'checked');
+      $(this).closest('li').find('ul input[type=checkbox]:not(:checked)').prop('checked', true);
       e.preventDefault();
     } else {
-      $(this).closest('li').find('ul input[type=checkbox]:checked').removeAttr('checked');
+      $(this).closest('li').find('ul input[type=checkbox]:checked').prop('checked', false);
     }
   }
 });

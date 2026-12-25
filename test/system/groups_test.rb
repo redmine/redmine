@@ -160,4 +160,28 @@ class GroupsSystemTest < ApplicationSystemTestCase
         "No hidden input should exist for unchecked Robert Hill"
     end
   end
+
+  def test_clicking_parent_project_should_toggle_manually_changed_subprojects
+    log_user('admin', 'admin')
+    visit '/groups/10/edit?tab=memberships'
+    click_on 'Add projects'
+
+    within '#ajax-modal .projects-selection' do
+      check 'eCookbook Subproject 1'
+      check 'eCookbook Subproject 2'
+      uncheck 'eCookbook Subproject 2'
+
+      parent = find_field('eCookbook', exact: true)
+      parent.click
+      assert parent.checked?
+
+      parent.click
+      assert parent.checked?
+      assert page.has_checked_field?('eCookbook Subproject 1')
+      assert page.has_checked_field?('eCookbook Subproject 2')
+
+      parent.click
+      assert page.has_no_checked_field?
+    end
+  end
 end
