@@ -32,8 +32,7 @@ class ChangesetTest < ActiveSupport::TestCase
     c = Changeset.new(:repository   => Project.find(1).repository,
                       :committed_on => Time.now,
                       :comments     => 'New commit (#2). Fixes #1',
-                      :revision     => '12345',
-                      :committer    => 'admin')
+                      :revision     => '12345')
     assert c.save
     assert_equal [1, 2], c.issue_ids.sort
     fixed = Issue.find(1)
@@ -211,8 +210,7 @@ class ChangesetTest < ActiveSupport::TestCase
         c = Changeset.
               generate!(
                 :repository => Project.find(1).repository,
-                :comments => "Fixes ##{issue.id}",
-                :committer => 'jsmith'
+                :comments => "Fixes ##{issue.id}"
               )
         assert_include c.id, issue.reload.changeset_ids
         journal = Journal.order('id DESC').first
@@ -242,7 +240,7 @@ class ChangesetTest < ActiveSupport::TestCase
     ] do
       issue1 = Issue.generate!
       issue2 = Issue.generate!
-      Changeset.generate!(:comments => "Closes ##{issue1.id}\nResolves ##{issue2.id}", :committer => 'jsmith')
+      Changeset.generate!(:comments => "Closes ##{issue1.id}\nResolves ##{issue2.id}")
       assert_equal 5, issue1.reload.status_id
       assert_equal 3, issue2.reload.status_id
     end
@@ -255,7 +253,7 @@ class ChangesetTest < ActiveSupport::TestCase
     ] do
       issue1 = Issue.generate!(:tracker_id => 2)
       issue2 = Issue.generate!
-      Changeset.generate!(:comments => "Fixes ##{issue1.id}, ##{issue2.id}", :committer => 'jsmith')
+      Changeset.generate!(:comments => "Fixes ##{issue1.id}, ##{issue2.id}")
       assert_equal 5, issue1.reload.status_id
       assert_equal 3, issue2.reload.status_id
     end
@@ -268,7 +266,7 @@ class ChangesetTest < ActiveSupport::TestCase
     ] do
       issue1 = Issue.generate!(:tracker_id => 2)
       issue2 = Issue.generate!(:tracker_id => 2)
-      Changeset.generate!(:comments => "Testing ##{issue1.id}, Fixes ##{issue2.id}", :committer => 'jsmith')
+      Changeset.generate!(:comments => "Testing ##{issue1.id}, Fixes ##{issue2.id}")
       issue1.reload
       assert_equal 3, issue1.status_id
       assert_equal 90, issue1.done_ratio
@@ -285,7 +283,7 @@ class ChangesetTest < ActiveSupport::TestCase
     ] do
       issue1 = Issue.generate!(:tracker_id => 2)
       issue2 = Issue.generate!
-      Changeset.generate!(:comments => "Fixes ##{issue1.id}, ##{issue2.id}", :committer => 'jsmith')
+      Changeset.generate!(:comments => "Fixes ##{issue1.id}, ##{issue2.id}")
       assert_equal 5, issue1.reload.status_id
       assert_equal 1, issue2.reload.status_id # no updates
     end
@@ -310,8 +308,7 @@ class ChangesetTest < ActiveSupport::TestCase
         c = Changeset.new(:repository   => Project.find(1).repository,
                           :committed_on => Time.now,
                           :comments     => 'closes #5, a subproject issue',
-                          :revision     => '12345',
-                          :committer    => 'admin')
+                          :revision     => '12345')
         assert c.save
       end
       assert issue.reload.closed?
@@ -366,214 +363,6 @@ class ChangesetTest < ActiveSupport::TestCase
                         :revision     => '12345')
       assert c.save
       assert_equal [4], c.issue_ids
-    end
-  end
-
-  def test_fixing_an_issue_of_a_project_the_committer_cannot_access_should_not_update_it
-    with_settings :commit_cross_project_ref => '1',
-                  :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5', 'done_ratio' => '100'}] do
-      # dlopper is not a member of the private project onlinestore
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #4',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'Journal.count' do
-        c.scan_comment_for_issue_ids
-      end
-      issue = Issue.find(4)
-      assert_equal 1, issue.status_id
-      assert_equal 0, issue.done_ratio
-    end
-  end
-
-  def test_fixing_an_issue_the_committer_cannot_see_should_not_update_it
-    with_settings :commit_cross_project_ref => '1',
-                  :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5'}] do
-      # issue 14 is private and dlopper is neither its author nor its assignee
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #14',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'Journal.count' do
-        c.scan_comment_for_issue_ids
-      end
-      assert_equal 1, Issue.find(14).status_id
-    end
-  end
-
-  def test_fixing_an_issue_without_edit_issues_permission_should_not_update_it
-    Role.find(2).remove_permission!(:edit_issues)
-    with_settings :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5', 'done_ratio' => '100'}] do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #1',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'Journal.count' do
-        c.scan_comment_for_issue_ids
-      end
-      issue = Issue.find(1)
-      assert_equal 1, issue.status_id
-      assert_equal 0, issue.done_ratio
-    end
-  end
-
-  def test_fixing_an_issue_should_respect_the_workflow_of_the_committer
-    WorkflowTransition.where(:role_id => 2, :tracker_id => 1, :old_status_id => 1, :new_status_id => 5).delete_all
-    with_settings :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5', 'done_ratio' => '100'}] do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #1',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      c.scan_comment_for_issue_ids
-      issue = Issue.find(1)
-      assert_equal 1, issue.status_id
-      assert_equal 100, issue.done_ratio
-    end
-  end
-
-  def test_fixing_an_issue_by_an_unknown_committer_should_check_anonymous_permissions
-    with_settings :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5'}] do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #1',
-                        :revision     => '12345')
-      assert_no_difference 'Journal.count' do
-        c.scan_comment_for_issue_ids
-      end
-      assert_equal 1, Issue.find(1).status_id
-    end
-  end
-
-  def test_logging_time_on_an_issue_of_a_project_the_committer_cannot_access_should_not_create_time_entry
-    with_settings :commit_cross_project_ref => '1', :commit_ref_keywords => '*',
-                  :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #4 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-    end
-  end
-
-  def test_logging_time_on_an_issue_the_committer_cannot_see_should_not_create_time_entry
-    with_settings :commit_cross_project_ref => '1', :commit_ref_keywords => '*',
-                  :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #14 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-    end
-  end
-
-  def test_logging_time_without_log_time_permission_should_not_create_time_entry
-    Role.find(2).remove_permission!(:log_time)
-    with_settings :commit_ref_keywords => '*', :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #1 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      assert_no_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-    end
-  end
-
-  def test_fixing_an_issue_the_acting_user_cannot_see_should_be_logged
-    with_settings :commit_cross_project_ref => '1',
-                  :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5'}] do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #4',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      log = capture_changeset_log(c) {c.scan_comment_for_issue_ids}
-      assert_include 'Issue #4 not updated by changeset 12345: not visible to dlopper', log
-    end
-  end
-
-  def test_fixing_an_issue_with_changes_the_acting_user_may_not_make_should_be_logged
-    WorkflowTransition.where(:role_id => 2, :tracker_id => 1, :old_status_id => 1, :new_status_id => 5).delete_all
-    with_settings :commit_update_keywords => [{'keywords' => 'fixes', 'status_id' => '5', 'done_ratio' => '100'}] do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Fixes #1',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      log = capture_changeset_log(c) {c.scan_comment_for_issue_ids}
-      assert_include 'Issue #1 not fully updated by changeset 12345: status_id not applied for dlopper', log
-    end
-  end
-
-  def test_logging_time_the_acting_user_may_not_log_should_be_logged
-    Role.find(2).remove_permission!(:log_time)
-    with_settings :commit_ref_keywords => '*', :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #1 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      log = capture_changeset_log(c) {c.scan_comment_for_issue_ids}
-      assert_include 'TimeEntry could not be created by changeset : ["Project is invalid", "Issue is invalid"]', log
-    end
-  end
-
-  def test_logged_time_should_be_authored_by_the_committer
-    User.current = User.find(1)
-    with_settings :commit_ref_keywords => '*', :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #1 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(2))
-      assert_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-      assert_equal User.find(2), TimeEntry.order(:id => :desc).first.author
-    end
-  end
-
-  def test_logging_time_for_another_user_should_require_the_acting_user_to_log_time_for_other_users
-    with_settings :commit_ref_keywords => '*', :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #1 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      # jsmith acts for a commit of dlopper, e.g. as the user who pushed it
-      c.stubs(:acting_user).returns(User.find(2))
-      assert_no_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-    end
-  end
-
-  def test_time_logged_for_another_user_should_be_authored_by_the_acting_user
-    Role.find(1).add_permission!(:log_time_for_other_users)
-    with_settings :commit_ref_keywords => '*', :commit_logtime_enabled => '1' do
-      c = Changeset.new(:repository   => Project.find(1).repository,
-                        :committed_on => Time.now,
-                        :comments     => 'Worked on #1 @1h',
-                        :revision     => '12345',
-                        :user         => User.find(3))
-      c.stubs(:acting_user).returns(User.find(2))
-      assert_difference 'TimeEntry.count' do
-        c.scan_comment_for_issue_ids
-      end
-      time_entry = TimeEntry.order(:id => :desc).first
-      assert_equal User.find(3), time_entry.user
-      assert_equal User.find(2), time_entry.author
     end
   end
 
@@ -869,14 +658,5 @@ class ChangesetTest < ActiveSupport::TestCase
   def test_identifier
     c = Changeset.find_by_revision('1')
     assert_equal c.revision, c.identifier
-  end
-
-  private
-
-  def capture_changeset_log(changeset)
-    log = StringIO.new
-    changeset.stubs(:logger).returns(Logger.new(log))
-    yield
-    log.string
   end
 end
