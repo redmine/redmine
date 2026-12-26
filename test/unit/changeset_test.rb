@@ -531,7 +531,7 @@ class ChangesetTest < ActiveSupport::TestCase
                         :revision     => '12345',
                         :user         => User.find(3))
       log = capture_changeset_log(c) {c.scan_comment_for_issue_ids}
-      assert_include 'TimeEntry could not be created by changeset : ["Issue is invalid"]', log
+      assert_include 'TimeEntry could not be created by changeset : ["Project is invalid", "Issue is invalid"]', log
     end
   end
 
