@@ -587,7 +587,7 @@ class Issue < ApplicationRecord
     attrs = attrs.deep_dup
 
     # Project and Tracker must be set before since new_statuses_allowed_to depends on it.
-    if (p = attrs.delete('project_id')) && safe_attribute?('project_id')
+    if (p = attrs.delete('project_id')) && safe_attribute?('project_id', user)
       if p.is_a?(String) && !/^\d*$/.match?(p)
         p_id = Project.find_by_identifier(p).try(:id)
       else
@@ -630,7 +630,7 @@ class Issue < ApplicationRecord
     @invalid_tracker_id = invalid_tracker_id if invalid_tracker_id
 
     statuses_allowed = new_statuses_allowed_to(user)
-    if (s = attrs.delete('status_id')) && safe_attribute?('status_id')
+    if (s = attrs.delete('status_id')) && safe_attribute?('status_id', user)
       if statuses_allowed.collect(&:id).include?(s.to_i)
         self.status_id = s
       end
@@ -646,7 +646,7 @@ class Issue < ApplicationRecord
     end
     if attrs.key?('assigned_to_id')
       assigned_to_id = attrs.delete('assigned_to_id')
-      self.assigned_to_id = assigned_to_id if safe_attribute?('assigned_to_id')
+      self.assigned_to_id = assigned_to_id if safe_attribute?('assigned_to_id', user)
     end
     attrs = delete_unsafe_attributes(attrs, user)
     return if attrs.empty?
