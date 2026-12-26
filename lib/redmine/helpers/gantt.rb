@@ -400,8 +400,8 @@ module Redmine
       def line_for_version(version, options)
         # Skip versions that don't have a start_date
         if version.is_a?(Version) && version.due_date && version.start_date
-          label = "#{h(version)} #{h(version.visible_fixed_issues.completed_percent.to_f.round)}%"
-          label = h("#{version.project} -") + label unless @project && @project == version.project
+          label = "#{version} #{version.visible_fixed_issues.completed_percent.to_f.round}%"
+          label = "#{version.project} -" + label unless @project && @project == version.project
           line(version.start_date, version.due_date,
                version.visible_fixed_issues.completed_percent,
                true, label, options, version)

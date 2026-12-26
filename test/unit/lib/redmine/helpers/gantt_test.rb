@@ -480,6 +480,16 @@ class Redmine::Helpers::GanttHelperTest < Redmine::HelperTest
     assert_select "div.gantt-task-label", :text => /30%/
   end
 
+  test "#line_for_version should not escape project and version names in label" do
+    create_gantt(nil)
+    project = Project.generate!(:name => 'Q&A')
+    version = Version.generate!(:name => 'R&D', :project => project, :effective_date => today + 7)
+    version.stubs(:start_date).returns(today - 7)
+
+    @gantt.expects(:pdf_task).with(anything, anything, anything, 'Q&A -R&D 0%', version)
+    @gantt.line_for_version(version, :format => :pdf)
+  end
+
   test "#line_for_issue" do
     create_gantt
     issue = Issue.generate!(:project => @project, :start_date => today - 7, :due_date => today + 7, :done_ratio => 30)
