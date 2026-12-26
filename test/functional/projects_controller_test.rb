@@ -1634,6 +1634,7 @@ class ProjectsControllerTest < Redmine::ControllerTest
 
     assert_select 'textarea[name=?]', 'project[description]', :text => orig.description
     assert_select 'input[name=?][value=?]', 'project[enabled_module_names][]', 'issue_tracking', 1
+    assert_select 'input[type=checkbox][name=?][checked=checked]', 'only[]', 8
   end
 
   def test_get_copy_with_invalid_source_should_respond_with_404
@@ -1712,6 +1713,24 @@ class ProjectsControllerTest < Redmine::ControllerTest
     )
     assert_response :success
     assert_select_error /Identifier cannot be blank/
+  end
+
+  def test_post_copy_with_failure_should_keep_selected_items
+    @request.session[:user_id] = 1
+    post(
+      :copy,
+      :params => {
+        :id => 1,
+        :project => {
+          :name => 'Copy',
+          :identifier => ''
+        },
+        :only => ['versions', '']
+      }
+    )
+    assert_response :success
+    assert_select 'input[type=checkbox][name=?][checked=checked]', 'only[]', 1
+    assert_select 'input[type=checkbox][name=?][value=versions][checked=checked]', 'only[]'
   end
 
   def test_bookmark_should_create_bookmark
