@@ -36,6 +36,11 @@ module WikiHelper
     s
   end
 
+  def wiki_page_parent_options_for_select(page)
+    pages = page.wiki.pages.includes(:parent).to_a - page.self_and_descendants
+    content_tag('option', '', :value => '') + wiki_page_options_for_select(pages, page.parent)
+  end
+
   def wiki_page_wiki_options_for_select(page)
     projects = Project.allowed_to(:rename_wiki_pages).joins(:wiki).preload(:wiki).to_a
     projects << page.project unless projects.include?(page.project)
