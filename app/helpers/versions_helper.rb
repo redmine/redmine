@@ -33,17 +33,13 @@ module VersionsHelper
     project =
       case version.sharing
       when 'tree'
-        if version.project && version.project.root.visible? && User.current.allowed_to?(:view_issues, version.project.root)
-          version.project.root
-        else
-          nil
-        end
+        version.project&.root
       when 'system'
         nil
       else
         version.project
       end
-    if project
+    if project&.visible? && User.current.allowed_to?(:view_issues, project)
       project_issues_path(project, options)
     else
       issues_path(options)
