@@ -361,6 +361,25 @@ class RepositoriesControllerTest < Redmine::RepositoryControllerTest
     end
   end
 
+  def test_revision_should_escape_file_names_once
+    changeset = Changeset.find(100)
+    changeset.filechanges.create!(:action => 'A', :path => '/R&D/<b>added.txt')
+    changeset.filechanges.create!(:action => 'D', :path => '/R&D/<b>deleted.txt')
+
+    get(
+      :revision,
+      :params => {
+        :id => 1,
+        :repository_id => 10,
+        :rev => 1
+      }
+    )
+    assert_response :success
+    assert_select 'li.folder a', :text => 'R&D'
+    assert_select 'li.change-A a', :text => '<b>added.txt'
+    assert_select 'li.change-D', :text => /\A<b>deleted.txt/
+  end
+
   def test_revision_should_show_add_related_issue_form
     Role.find(1).add_permission! :manage_related_issues
     @request.session[:user_id] = 2

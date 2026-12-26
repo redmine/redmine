@@ -92,11 +92,11 @@ module RepositoriesHelper
     output << '<ul>'
     tree.keys.sort.each do |file|
       style = +'change'
-      text = File.basename(h(file))
+      text = h(File.basename(file))
       if s = tree[file][:s]
         style << ' folder'
         path_param = to_path_param(@repository.relative_path(file))
-        text = link_to(sprite_icon("folder-open", h(text)), :controller => 'repositories',
+        text = link_to(sprite_icon("folder-open", text), :controller => 'repositories',
                              :action => 'show',
                              :id => @project,
                              :repository_id => @repository.identifier_param,
@@ -108,13 +108,13 @@ module RepositoriesHelper
       elsif c = tree[file][:c]
         style << " change-#{c.action}"
         path_param = to_path_param(@repository.relative_path(c.path))
-        text = link_to(scm_change_icon(c.action, h(text)), :controller => 'repositories',
+        text = link_to(scm_change_icon(c.action, text), :controller => 'repositories',
                              :action => 'entry',
                              :id => @project,
                              :repository_id => @repository.identifier_param,
                              :path => path_param,
                              :rev => @changeset.identifier) unless c.action == 'D'
-        text << " - #{h(c.revision)}" unless c.revision.blank?
+        text << " - #{c.revision}" unless c.revision.blank?
         text << ' ('.html_safe + link_to(l(:label_diff), :controller => 'repositories',
                                        :action => 'diff',
                                        :id => @project,
