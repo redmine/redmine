@@ -74,6 +74,36 @@ class MembersSystemTest < ApplicationSystemTestCase
     assert page.has_css?('#tab-content-members', text: 'Redmine Admin')
   end
 
+  def test_members_page_should_update_the_list_after_changes
+    log_user('admin', 'admin')
+    visit '/projects/ecookbook/members?member_role_id=2'
+    assert page.has_no_css?('table.members', text: 'Robert Hill')
+
+    click_on 'New member'
+    within '#ajax-modal' do
+      find('label', text: 'Robert Hill').click
+      check 'Developer'
+      click_on 'Add'
+    end
+    assert page.has_css?('table.members', text: 'Robert Hill')
+
+    within('table.members tr', text: 'Robert Hill') do
+      click_on 'Edit'
+      check 'Reporter'
+      click_on 'Save'
+    end
+    assert page.has_css?('table.members tr', text: /Robert Hill\s+Developer, Reporter/)
+
+    within('table.members tr', text: 'Robert Hill') do
+      click_on 'Remove'
+    end
+    assert page.has_no_css?('table.members', text: 'Robert Hill')
+
+    # The links in the updated list should still point to the members page
+    click_on 'Clear'
+    assert_current_path '/projects/ecookbook/members'
+  end
+
   def test_canceling_inherit_members_confirmation_should_keep_checkbox_checked
     project = Project.find(3)
     project.update!(inherit_members: true)

@@ -82,14 +82,15 @@ module MembersHelper
   end
 
   # Returns the params that define the members list currently displayed
-  # (pagination and filters), so that they can be preserved across the member
-  # creation, edition and deletion requests
+  # (pagination, filters and the page it is displayed on), so that they can be
+  # preserved across the member creation, edition and deletion requests
   def members_list_params
     {
       :members_page => params[:members_page],
       :member_name => params[:member_name],
       :member_role_id => params[:member_role_id],
-      :member_status => params[:member_status]
+      :member_status => params[:member_status],
+      :from => ('members' if project_members_page?)
     }.select {|_, value| value.present?}
   end
 

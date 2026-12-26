@@ -151,6 +151,6 @@ class MembersController < ApplicationController
   def members_settings_url_params
     query = {:tab => 'members'}
     query[:per_page] = params[:per_page] if params[:per_page].present?
-    query.merge(members_list_params)
+    query.merge(members_list_params.except(:from))
   end
 end

@@ -101,11 +101,17 @@ module RoutesHelper
   end
 
   def _project_members_path(project, parameters = {})
-    params = parameters.is_a?(Hash) ? parameters.except('tab', :tab) : parameters
-    if controller_name == 'members' && action_name == 'index'
+    params = parameters.is_a?(Hash) ? parameters.except('tab', :tab, 'from', :from) : parameters
+    if project_members_page?
       project_members_path(project, params)
     else
       settings_project_path(project, 'members', params)
     end
+  end
+
+  # Returns true if the members list is displayed on the project members page,
+  # or if the request was sent from that page. Returns false for project settings.
+  def project_members_page?
+    controller_name == 'members' && (action_name == 'index' || params[:from] == 'members')
   end
 end
