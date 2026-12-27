@@ -16,12 +16,7 @@
 <% if @page.safe_attribute? 'wiki_id' %>
 <p><%= f.select :wiki_id, wiki_page_wiki_options_for_select(@page), :label => :label_project %></p>
 <% end %>
-<p><%= f.select :parent_id,
-                content_tag('option', '', :value => '') + 
-                  wiki_page_options_for_select(
-                    @wiki.pages.includes(:parent).to_a - @page.self_and_descendants,
-                    @page.parent),
-                :label => :field_parent_title %></p>
+<p><%= f.select :parent_id, wiki_page_parent_options_for_select(@page), :label => :field_parent_title %></p>
 
 </div>
 <%= submit_tag l(:button_rename) %>
@@ -30,7 +25,7 @@
 <%= javascript_tag do %>
 $('#wiki_page_wiki_id').change(function() {
   $.ajax({
-    url: '<%= rename_project_wiki_page_path(@wiki, :format => 'js') %>',
+    url: '<%= raw escape_javascript(url_for(:action => 'rename', :format => 'js')) %>',
     type: 'get',
     data: { 'wiki_page[wiki_id]': $('#wiki_page_wiki_id').val() }
   });

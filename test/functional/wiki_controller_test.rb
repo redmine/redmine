@@ -982,6 +982,38 @@ class WikiControllerTest < Redmine::ControllerTest
     end
   end
 
+  def test_get_rename_should_request_parent_pages_using_project_and_page
+    @request.session[:user_id] = 1
+    project = Project.find(3)
+    project.enable_module! :wiki
+    wiki = Wiki.create!(:project => project, :start_page => 'Wiki')
+    assert_not_equal project.id, wiki.id
+    WikiPage.create!(:wiki => wiki, :title => "What's new")
+
+    get :rename, :params => {:project_id => project.identifier, :id => "What's_new"}
+    assert_response :success
+    assert_include "url: '/projects/#{project.identifier}/wiki/What\\'s_new/rename.js'", response.body
+  end
+
+  def test_get_rename_js_should_update_parent_pages_with_target_project_pages
+    @request.session[:user_id] = 2
+    project = Project.find(5)
+    project.enable_module! :wiki
+    target_page = WikiPage.create!(:wiki => project.wiki, :title => 'Target parent')
+
+    get(
+      :rename,
+      :params => {
+        :project_id => 1,
+        :id => 'Child_1',
+        :wiki_page => {:wiki_id => project.wiki.id.to_s}
+      },
+      :xhr => true
+    )
+    assert_response :success
+    assert_include %(value=\\"#{target_page.id}\\"), response.body
+  end
+
   def test_rename_with_move
     @request.session[:user_id] = 2
     project = Project.find(5)
