@@ -21,18 +21,21 @@ require_relative '../test_helper'
 
 class VersionsHelperTest < Redmine::HelperTest
   def test_version_filtered_issues_path_sharing_none
+    User.current = User.find(2)
     version = Version.new(:name => 'test', :sharing => 'none')
     version.project = Project.find(5)
     assert_match '/projects/private-child/issues?', version_filtered_issues_path(version)
   end
 
   def test_version_filtered_issues_path_sharing_descendants
+    User.current = User.find(2)
     version = Version.new(:name => 'test', :sharing => 'descendants')
     version.project = Project.find(5)
     assert_match '/projects/private-child/issues?', version_filtered_issues_path(version)
   end
 
   def test_version_filtered_issues_path_sharing_hierarchy
+    User.current = User.find(2)
     version = Version.new(:name => 'test', :sharing => 'hierarchy')
     version.project = Project.find(5)
     assert_match '/projects/private-child/issues?', version_filtered_issues_path(version)
@@ -50,6 +53,16 @@ class VersionsHelperTest < Redmine::HelperTest
     version.project = Project.find(5)
     assert_no_match '/projects/ecookbook/issues?', version_filtered_issues_path(version)
     assert_match '/issues?', version_filtered_issues_path(version)
+  end
+
+  def test_version_filtered_issues_path_without_permission_to_version_project
+    User.current = User.find(2)
+    EnabledModule.where("name = 'issue_tracking' AND project_id = 5").delete_all
+    %w(descendants hierarchy).each do |sharing|
+      version = Version.new(:name => 'test', :sharing => sharing)
+      version.project = Project.find(5)
+      assert_match /^\/issues\?/, version_filtered_issues_path(version)
+    end
   end
 
   def test_version_filtered_issues_path_sharing_system
