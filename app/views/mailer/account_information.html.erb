@@ -1,5 +1,5 @@
 <% if @user.auth_source %>
-<p><%= l(:mail_body_account_information_external, h(@user.auth_source.name)) %></p>
+<p><%= l(:mail_body_account_information_external, @user.auth_source.name) %></p>
 <% else %>
 <p><%= l(:mail_body_account_information) %>:</p>
 <ul>
