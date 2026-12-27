@@ -63,7 +63,9 @@ module SearchHelper
 
       text = "#{type_label(t)} (#{c})"
       links << link_to(h(text), :q => params[:q], :titles_only => params[:titles_only],
-                       :all_words => params[:all_words], :scope => params[:scope], t => 1)
+                       :all_words => params[:all_words], :scope => params[:scope],
+                       :attachments => params[:attachments], :open_issues => params[:open_issues],
+                       :options => params[:options], t => 1)
     end
     ('<ul>'.html_safe +
         links.map {|link| content_tag('li', link)}.join(' ').html_safe +

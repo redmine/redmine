@@ -261,6 +261,20 @@ class SearchControllerTest < Redmine::ControllerTest
     end
   end
 
+  def test_result_type_links_should_keep_search_options
+    get :index, :params => {:q => 'issue', :attachments => '1', :open_issues => '1', :options => '1'}
+    assert_response :success
+
+    assert_select '#search-results-counts a' do |links|
+      links.each do |link|
+        query = Rack::Utils.parse_query(URI.parse(link['href']).query)
+        assert_equal '1', query['attachments']
+        assert_equal '1', query['open_issues']
+        assert_equal '1', query['options']
+      end
+    end
+  end
+
   def test_search_all_words
     # 'all words' is on by default
     get :index, :params => {:id => 1, :q => 'recipe updating saving', :all_words => '1'}
