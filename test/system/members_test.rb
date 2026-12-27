@@ -73,4 +73,21 @@ class MembersSystemTest < ApplicationSystemTestCase
     assert page.has_css?('#tab-content-members', text: 'Robert Hill')
     assert page.has_css?('#tab-content-members', text: 'Redmine Admin')
   end
+
+  def test_canceling_inherit_members_confirmation_should_keep_checkbox_checked
+    project = Project.find(3)
+    project.update!(inherit_members: true)
+
+    log_user('jsmith', 'jsmith')
+    visit '/projects/subproject1/settings'
+
+    dismiss_confirm do
+      uncheck 'Inherit members'
+    end
+    assert page.has_checked_field?('Inherit members')
+
+    click_on 'Save'
+    assert page.has_text?('Successful update.')
+    assert project.reload.inherit_members?
+  end
 end
