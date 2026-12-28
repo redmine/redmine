@@ -118,13 +118,14 @@ class Enumeration < ApplicationRecord
 
   # Does the +new+ Hash have the same custom values as the previous Enumeration?
   def self.same_custom_values?(new, previous)
-    previous.custom_field_values.each do |custom_value|
-      if custom_value.to_s != new["custom_field_values"][custom_value.custom_field_id.to_s].to_s
-        return false
+    previous.custom_field_values.all? do |custom_value|
+      new_value = new["custom_field_values"][custom_value.custom_field_id.to_s]
+      # Forms submit an extra empty value for fields that accept multiple values
+      previous_values, new_values = [custom_value.value, new_value].map do |value|
+        Array.wrap(value).map(&:to_s).reject(&:empty?).sort
       end
+      previous_values == new_values
     end
-
-    return true
   end
 
   # Are the new and previous fields equal?
