@@ -35,7 +35,8 @@
         <% if @has_previous %>
         <td class="previous">
           <% if previous_annot && revision && revision != previous_revision %>
-            <%= link_to '', {:action => 'annotate', :id => @project, :repository_id => @repository.identifier_param, :path => to_path_param(previous_annot.split[1] || @path), :rev => previous_annot.split[0] }, :title => l(:label_view_previous_annotation), :class => 'icon icon-history' %>
+            <% previous_rev, previous_path = previous_annot.split(' ', 2) %>
+            <%= link_to '', {:action => 'annotate', :id => @project, :repository_id => @repository.identifier_param, :path => to_path_param(previous_path || @path), :rev => previous_rev }, :title => l(:label_view_previous_annotation), :class => 'icon icon-history' %>
           <% end %>
         </td>
         <% end %>

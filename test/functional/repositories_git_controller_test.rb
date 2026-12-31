@@ -599,6 +599,25 @@ class RepositoriesGitControllerTest < Redmine::RepositoryControllerTest
       end
     end
 
+    def test_annotate_should_link_to_previous_annotation_of_path_with_spaces
+      revision = Redmine::Scm::Adapters::Revision.new(:identifier => '2f9c0091', :author => 'jsmith')
+      annotate = Redmine::Scm::Adapters::Annotate.new
+      annotate.add_line('foo', revision, '4a79347e old dir/file with spaces.txt')
+      Redmine::Scm::Adapters::GitAdapter.any_instance.stubs(:annotate).returns(annotate)
+
+      get(
+        :annotate,
+        :params => {
+          :id => PRJ_ID,
+          :repository_id => @repository.id,
+          :path => repository_path_hash(['filemane with spaces.txt'])[:param]
+        }
+      )
+      assert_response :success
+      assert_select 'td.previous a[href=?]',
+                    "/projects/subproject1/repository/#{@repository.id}/revisions/4a79347e/annotate/old%20dir/file%20with%20spaces.txt"
+    end
+
     def test_annotate_at_given_revision
       assert_equal 0, @repository.changesets.count
       @repository.fetch_changesets
