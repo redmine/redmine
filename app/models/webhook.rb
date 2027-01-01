@@ -59,7 +59,12 @@ class Webhook < ApplicationRecord
         end
 
         request = ::Net::HTTP::Post.new(url, headers)
-        request.basic_auth url.user, url.password if url.user
+        if url.user
+          request.basic_auth(
+            URI.decode_uri_component(url.user),
+            URI.decode_uri_component(url.password.to_s)
+          )
+        end
         request.body = payload
 
         # Return the response or raise if there was any transport error,

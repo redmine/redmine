@@ -337,12 +337,12 @@ class WebhookTest < ActiveSupport::TestCase
 
   test "executor passes URL credentials as Basic Auth" do
     with_webhook_server do |port, received|
-      executor = Webhook::Executor.new("http://user:pass@127.0.0.1:#{port}/hook", 'payload', 'topsecret')
+      executor = Webhook::Executor.new("http://user%40example.net:p%40ss@127.0.0.1:#{port}/hook", 'payload', 'topsecret')
       executor.stubs(:valid_ips).returns(['127.0.0.1'])
 
       executor.call
 
-      assert_equal ["Basic #{["user:pass"].pack("m0")}"], received[:headers]['authorization']
+      assert_equal ["Basic #{["user@example.net:p@ss"].pack("m0")}"], received[:headers]['authorization']
     end
   end
 
