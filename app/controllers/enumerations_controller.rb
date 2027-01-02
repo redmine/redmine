@@ -95,7 +95,7 @@ class EnumerationsController < ApplicationController
     class_name = params[:enumeration] && params[:enumeration][:type] || params[:type]
     @enumeration = Enumeration.new_subclass_instance(class_name)
     if @enumeration
-      @enumeration.attributes = enumeration_params || {}
+      @enumeration.attributes = enumeration_params
     else
       render_404
     end
@@ -110,6 +110,7 @@ class EnumerationsController < ApplicationController
   def enumeration_params
     # can't require enumeration on #new action
     cf_ids = @enumeration.available_custom_fields.map {|c| c.multiple? ? {c.id.to_s => []} : c.id.to_s}
-    params.permit(:enumeration => [:name, :active, :is_default, :position, {:custom_field_values => cf_ids}])[:enumeration]
+    enumeration = params[:enumeration] || ActionController::Parameters.new
+    enumeration.except(:type).permit(:name, :active, :is_default, :position, {:custom_field_values => cf_ids})
   end
 end

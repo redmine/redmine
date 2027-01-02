@@ -325,7 +325,7 @@ class AttachmentsController < ApplicationController
 
   # Returns attachments param for #update_all
   def update_all_params
-    params.permit(:attachments => [:filename, :description]).require(:attachments)
+    params.expect(:attachments => [[:filename, :description]])
   end
 
   # Get an IO-like object for the request body which is usable to create a new

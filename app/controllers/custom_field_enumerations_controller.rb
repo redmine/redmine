@@ -79,8 +79,6 @@ class CustomFieldEnumerationsController < ApplicationController
   end
 
   def update_each_params
-    # params.require(:custom_field_enumerations).permit(:name, :active, :position) does not work here with param like this:
-    # "custom_field_enumerations":{"0":{"name": ...}, "1":{"name...}}
-    params.permit(:custom_field_enumerations => [:name, :active, :position]).require(:custom_field_enumerations)
+    params.expect(:custom_field_enumerations => [[:name, :active, :position]])
   end
 end
