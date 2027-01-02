@@ -40,6 +40,8 @@ class CustomFieldEnumerationsControllerTest < Redmine::ControllerTest
 
     assert_select 'ul#custom_field_enumerations' do
       assert_select 'li', 2
+      assert_select 'input[name=?][value=?]', "custom_field_enumerations[#{@foo.id}][position]", '1'
+      assert_select 'input[name=?][value=?]', "custom_field_enumerations[#{@bar.id}][position]", '2'
     end
   end
 
