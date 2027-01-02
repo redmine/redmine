@@ -39,6 +39,7 @@ module Issue::Webhookable
       id: journal.id,
       created_on: journal.created_on.iso8601,
       notes: journal.notes,
+      private_notes: journal.private_notes,
       user: {
         id: journal.user.id,
         name: journal.user.name,

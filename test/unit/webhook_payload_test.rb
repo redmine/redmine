@@ -56,6 +56,16 @@ class WebhookPayloadTest < ActiveSupport::TestCase
     assert_equal 'new subject', i[:subject], i.inspect
   end
 
+  test "issue update payload should contain private_notes of journal" do
+    @issue.init_journal(@dlopper, 'Private notes')
+    @issue.private_notes = true
+    @issue.save!
+
+    h = WebhookPayload.new('issue.updated', @issue, @dlopper).to_h
+    assert_equal 'Private notes', h.dig(:data, :journal, :notes)
+    assert_equal true, h.dig(:data, :journal, :private_notes)
+  end
+
   test "should compute payload of deleted issue" do
     @issue.destroy
     p = WebhookPayload.new('issue.deleted', @issue, @dlopper)
